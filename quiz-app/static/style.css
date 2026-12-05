@@ -74,12 +74,49 @@ h1 {
 .btn:disabled { opacity: 0.6; cursor: default; }
 
 .btn:focus-visible,
-.option:focus-visible {
+.option:focus-visible,
+.subject-card:focus-visible {
   outline: 3px solid #a5b4fc;
   outline-offset: 2px;
 }
 
 .error { margin: 0; font-size: 14px; color: var(--wrong); }
+
+/* Subject picker */
+.subjects {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.subject-card {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 12px;
+  color: var(--text);
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.subject-card:hover { border-color: var(--primary); }
+
+.subject-card[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.subject-icon { font-size: 28px; line-height: 1; }
+.subject-name { font-size: 15px; font-weight: 600; }
+.subject-label { color: var(--primary); }
 
 /* Question screen */
 .quiz { gap: 16px; }
@@ -171,5 +208,6 @@ h1 {
 
 @media (max-width: 520px) {
   .app { padding: 28px 22px; }
-  .options { grid-template-columns: 1fr; }
+  .options,
+  .subjects { grid-template-columns: 1fr; }
 }

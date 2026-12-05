@@ -1,38 +1,128 @@
 [
   {
     "id": 1,
+    "subject": "gk",
     "question": "What is the capital of Australia?",
     "options": ["Sydney", "Melbourne", "Canberra", "Perth"],
     "answer": 2
   },
   {
     "id": 2,
+    "subject": "gk",
     "question": "Which planet is known as the Red Planet?",
     "options": ["Venus", "Mars", "Jupiter", "Saturn"],
     "answer": 1
   },
   {
     "id": 3,
+    "subject": "gk",
     "question": "Who painted the Mona Lisa?",
     "options": ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
     "answer": 2
   },
   {
     "id": 4,
+    "subject": "gk",
     "question": "What is the largest ocean on Earth?",
     "options": ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
     "answer": 3
   },
   {
     "id": 5,
+    "subject": "gk",
     "question": "What is the chemical symbol for gold?",
     "options": ["Au", "Ag", "Gd", "Go"],
     "answer": 0
   },
   {
     "id": 6,
+    "subject": "gk",
     "question": "How many continents are there on Earth?",
     "options": ["5", "6", "7", "8"],
     "answer": 2
+  },
+  {
+    "id": 7,
+    "subject": "maths",
+    "question": "What is 7 × 8?",
+    "options": ["54", "56", "64", "48"],
+    "answer": 1
+  },
+  {
+    "id": 8,
+    "subject": "maths",
+    "question": "What is the square root of 144?",
+    "options": ["10", "11", "12", "14"],
+    "answer": 2
+  },
+  {
+    "id": 9,
+    "subject": "maths",
+    "question": "What is 15% of 200?",
+    "options": ["30", "15", "20", "35"],
+    "answer": 0
+  },
+  {
+    "id": 10,
+    "subject": "maths",
+    "question": "How many sides does a hexagon have?",
+    "options": ["5", "6", "7", "8"],
+    "answer": 1
+  },
+  {
+    "id": 11,
+    "subject": "maths",
+    "question": "What is 3 cubed?",
+    "options": ["9", "18", "27", "81"],
+    "answer": 2
+  },
+  {
+    "id": 12,
+    "subject": "maths",
+    "question": "What is the next prime number after 7?",
+    "options": ["8", "9", "10", "11"],
+    "answer": 3
+  },
+  {
+    "id": 13,
+    "subject": "science",
+    "question": "Which gas do plants absorb for photosynthesis?",
+    "options": ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"],
+    "answer": 2
+  },
+  {
+    "id": 14,
+    "subject": "science",
+    "question": "What is the chemical formula for water?",
+    "options": ["H2O", "CO2", "O2", "NaCl"],
+    "answer": 0
+  },
+  {
+    "id": 15,
+    "subject": "science",
+    "question": "What is the hardest natural substance?",
+    "options": ["Gold", "Iron", "Diamond", "Quartz"],
+    "answer": 2
+  },
+  {
+    "id": 16,
+    "subject": "science",
+    "question": "How many bones are in the adult human body?",
+    "options": ["186", "206", "226", "256"],
+    "answer": 1
+  },
+  {
+    "id": 17,
+    "subject": "science",
+    "question": "Which organ pumps blood around the body?",
+    "options": ["Lungs", "Liver", "Brain", "Heart"],
+    "answer": 3
+  },
+  {
+    "id": 18,
+    "subject": "science",
+    "question": "What force keeps us on the ground?",
+    "options": ["Magnetism", "Gravity", "Friction", "Inertia"],
+    "answer": 1
   }
 ]

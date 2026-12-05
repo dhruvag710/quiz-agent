@@ -36,4 +36,5 @@ Then open http://127.0.0.1:8000 in your browser.
 | GET    | `/api/health`    | `{"ok": true}`           |
 
 Questions live in `quiz-app/questions.json`, each shaped like
-`{"id", "question", "options": [4 strings], "answer": <index of correct option>}`.
+`{"id", "subject", "question", "options": [4 strings], "answer": <index of correct option>}`,
+where `subject` is one of `gk`, `maths` or `science`.
