@@ -45,13 +45,17 @@ def git(*args):
     return result.stdout
 
 
+def newest_tag():
+    tags = git("tag", "--sort=-v:refname").split()
+    if not tags:
+        raise RuntimeError("No git tags found. Tag a release first, e.g. `git tag v1.0`.")
+    return tags[0]
+
+
 def resolve_range(from_ref=None, to_ref=None):
     """Default: --to is the newest tag and --from is the tag before it."""
     if to_ref is None:
-        tags = git("tag", "--sort=-v:refname").split()
-        if not tags:
-            raise RuntimeError("No git tags found. Tag a release first, e.g. `git tag v1.0`.")
-        to_ref = tags[0]
+        to_ref = newest_tag()
     if from_ref is None:
         try:
             from_ref = git("describe", "--tags", "--abbrev=0", f"{to_ref}^").strip()

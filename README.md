@@ -40,6 +40,17 @@ This compares the newest git tag with the tag before it (or pass `--from v1.0 --
 asks Gemini which user-facing features the release contains plus click steps to demo each one,
 and saves the result to `out/<tag>/plan.json` (the prompt and raw reply go to `out/<tag>/llm/`).
 
+Then record a demo of every feature in the plan:
+
+```powershell
+python -m agent record
+```
+
+This serves the app exactly as released (the tag is checked out into a temporary git worktree),
+plays each feature's steps in headless Chromium, and writes `out/<tag>/media/<feature>.gif` and
+`.mp4` (with an edge-tts voice-over). If a step fails, Gemini is asked once for corrected steps.
+One-time setup: `python -m playwright install chromium`, and ffmpeg must be on the PATH.
+
 ## API
 
 | Method | Path             | Returns                  |

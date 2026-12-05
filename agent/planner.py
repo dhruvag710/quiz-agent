@@ -52,37 +52,78 @@ Rules:
 - tier: "lead" for the most visible features (at most <MAX_LEAD_FEATURES>); "more" for the rest.
 - summary: 2-3 plain sentences for teachers: what it does and how to use it.
   No technical words (testid, commit, JSON, refactor, API, ...).
-- narration: voice-over for the demo video, under <MAX_NARRATION_WORDS> words, describing
-  what happens in the steps, in the same order.
-- steps: how to demo the feature in the browser. Allowed actions only:
+- narration: voice-over for the demo video, under <MAX_NARRATION_WORDS> words. Describe only
+  what the steps actually show, in the same order. Do not mention anything the steps don't do.
+- steps: how to demo the feature in the browser, following the step rules below.
+
+"""
+
+# Shared by the planning prompt and the repair prompt.
+STEP_RULES = """\
+Step rules:
+- Allowed actions only:
     {"action": "click", "target": "<testid>", "nth": 0}
     {"action": "type", "target": "<testid>", "text": "..."}
     {"action": "wait", "ms": 1000}
-  - "target" must be a data-testid from section 2, spelled exactly. For a pattern such as
-    option-${i}, use a concrete value (option-0, option-1, ...).
-  - "nth" is optional. Use it only for a testid that appears more than once on the page
-    (0 = the first one).
-  - Every recording starts from a fresh page load on the start screen. Include every step
-    needed to reach the feature (e.g. pick a subject, press Start, answer each question and
-    press Next). Use the source code to get this right: what is on each screen, when buttons
-    appear, and how many questions a round has.
-  - Answer buttons depend on the question type. A multiple-choice question (no "type", or
-    "type": "mcq") has option-0 to option-3. A True/False question ("type": "truefalse") has
-    only option-true and option-false: option-0 does not exist on it.
-  - A round asks the chosen subject's questions in the same order as in questions.json.
-    Walk through that subject's list one question at a time: click a button that exists for
-    that question's type, then click next-btn (it only appears after an answer is picked).
-    To show a particular question, answer the ones before it and stop on it.
-  - Take the shortest path to the feature, at most <MAX_STEPS> steps. Only add a wait where
-    the viewer needs time to see something.
-  - The last step must always be a wait (1000-2000 ms) on the result."""
+- "target" must be a data-testid from the list above, spelled exactly. For a pattern such as
+  option-${i}, use a concrete value (option-0, option-1, ...).
+- "nth" is optional. Use it only for a testid that appears more than once on the page
+  (0 = the first one).
+- Every recording starts from a fresh page load on the start screen. Include every step
+  needed to reach the feature (e.g. pick a subject, press Start, answer each question and
+  press Next). Use the source code to get this right: what is on each screen, when buttons
+  appear, and how many questions a round has.
+- Answer buttons depend on the question type. A multiple-choice question (no "type", or
+  "type": "mcq") has option-0 to option-3. A True/False question ("type": "truefalse") has
+  only option-true and option-false: option-0 does not exist on it.
+- A round asks the chosen subject's questions in the same order as in questions.json.
+  Walk through that subject's list one question at a time: click a button that exists for
+  that question's type, then click next-btn (it only appears after an answer is picked).
+- The demo must END by showing the feature's result. For example: for a new question type,
+  answer one such question and wait on the feedback; for a new screen, open it and wait on
+  it; for a new choice, make it and show where it takes effect.
+- Take the shortest path to that result, at most <MAX_STEPS> steps. Only add a wait where
+  the viewer needs time to see something.
+- The last step must always be a wait (1000-2000 ms) on the result."""
+
+REPAIR_SYSTEM_PROMPT = """\
+You fix browser demo scripts for a small quiz web app. A demo failed while it was being
+recorded. You get the steps, the error, and what was on screen at that moment.
+Reply with JSON only."""
+
+
+def fill_limits(text):
+    return (
+        text.replace("<MAX_STEPS>", str(MAX_STEPS))
+        .replace("<MAX_NARRATION_WORDS>", str(MAX_NARRATION_WORDS))
+        .replace("<MAX_LEAD_FEATURES>", str(MAX_LEAD_FEATURES))
+    )
+
+
+def format_testids(release):
+    lines = [
+        f"## data-testids in the app at {release['to']}",
+        "Format: testid | file:line | the line it appears on. [NEW] = added in this release.",
+        "",
+    ]
+    for t in release["testids"]:
+        new = "[NEW] " if t["new"] else ""
+        lines.append(f"- {new}{t['testid']} | {t['file']}:{t['line']} | {t['snippet']}")
+    return lines + [""]
+
+
+def format_source(release):
+    lines = [f"## Source at {release['to']}", ""]
+    for path, text in release["source"].items():
+        lines += [f"### {path}", "```", text.rstrip(), "```", ""]
+    return lines
 
 
 def build_prompt(release):
     """The user prompt: commits + diffs, the testid list, the source, then the task."""
     parts = [f"# Release {release['from']} -> {release['to']}", ""]
 
-    parts += ["## 1. Commits in this release (oldest first, only changes inside quiz-app/)", ""]
+    parts += ["## Commits in this release (oldest first, only changes inside quiz-app/)", ""]
     for c in release["commits"]:
         parts += [
             f"### Commit {c['sha']}: {c['subject']}",
@@ -94,26 +135,44 @@ def build_prompt(release):
             "",
         ]
 
-    parts += [
-        f"## 2. data-testids in the app at {release['to']}",
-        "Format: testid | file:line | the line it appears on. [NEW] = added in this release.",
+    parts += format_testids(release)
+    parts += format_source(release)
+    parts += ["## Your task", "", fill_limits(TASK + STEP_RULES)]
+    return "\n".join(parts)
+
+
+def build_repair_prompt(release, feature, steps, failed_index, error, visible):
+    """Prompt asking for corrected steps after a step failed during recording."""
+    parts = [
+        f"# Fix a demo of the quiz app at {release['to']}",
         "",
+        f"Feature: {feature.get('title')} ({feature.get('id')})",
+        f"Narration spoken over the video: {feature.get('narration')}",
+        "",
+        "## Steps that were played",
     ]
-    for t in release["testids"]:
-        new = "[NEW] " if t["new"] else ""
-        parts.append(f"- {new}{t['testid']} | {t['file']}:{t['line']} | {t['snippet']}")
+    parts += [f"{n}. {json.dumps(s)}" for n, s in enumerate(steps, start=1)]
+    parts += [
+        "",
+        "## What went wrong",
+        f"Step {failed_index + 1} failed: {json.dumps(steps[failed_index])}",
+        f"Error: {error}",
+        "",
+        "## data-testids visible on screen when it failed (with their text)",
+    ]
+    parts += [f"- {v}" for v in visible] or ["(none)"]
     parts.append("")
-
-    parts += [f"## 3. Source at {release['to']}", ""]
-    for path, text in release["source"].items():
-        parts += [f"### {path}", "```", text.rstrip(), "```", ""]
-
-    task = (
-        TASK.replace("<MAX_STEPS>", str(MAX_STEPS))
-        .replace("<MAX_NARRATION_WORDS>", str(MAX_NARRATION_WORDS))
-        .replace("<MAX_LEAD_FEATURES>", str(MAX_LEAD_FEATURES))
-    )
-    parts += ["## 4. Your task", "", task]
+    parts += format_testids(release)
+    parts += format_source(release)
+    parts += [
+        "## Your task",
+        "",
+        "Return corrected steps for the same demo, so they work from a fresh page load and still",
+        "match the narration. Work out why the step failed (where was the app at that point?).",
+        'Return JSON with exactly this shape: {"steps": [ ... ]}',
+        "",
+        fill_limits(STEP_RULES),
+    ]
     return "\n".join(parts)
 
 
@@ -127,11 +186,17 @@ def parse_json(raw):
     return plan
 
 
-def ask_gemini(prompt, llm_dir):
-    """Call Gemini (JSON output). If the reply is not valid JSON, retry once."""
+def ask_gemini(system, prompt, llm_dir, prefix=""):
+    """Call Gemini (JSON output). If the reply is not valid JSON, retry once.
+
+    Saves <prefix>prompt.txt and <prefix>reply-<attempt>.txt in llm_dir.
+    """
     if not config.GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY is not set. Add it to the .env file in the project root.")
     client = genai.Client(api_key=config.GEMINI_API_KEY)
+    (llm_dir / f"{prefix}prompt.txt").write_text(
+        f"=== SYSTEM ===\n{system}\n\n=== USER ===\n{prompt}\n", encoding="utf-8"
+    )
 
     for attempt in (1, 2):
         print(f"Asking {config.GEMINI_MODEL} (attempt {attempt})...")
@@ -140,15 +205,17 @@ def ask_gemini(prompt, llm_dir):
                 model=config.GEMINI_MODEL,
                 contents=prompt,
                 config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM_PROMPT,
+                    system_instruction=system,
                     response_mime_type="application/json",
                 ),
             )
         except errors.APIError as e:
             raise RuntimeError(f"Gemini API error {e.code}: {e.message}")
+        except Exception as e:  # network problems: no internet, DNS, timeouts
+            raise RuntimeError(f"Could not reach Gemini: {type(e).__name__}: {e}")
 
         raw = response.text or ""
-        (llm_dir / f"reply-{attempt}.txt").write_text(raw, encoding="utf-8")
+        (llm_dir / f"{prefix}reply-{attempt}.txt").write_text(raw, encoding="utf-8")
         usage = response.usage_metadata
         if usage:
             print(f"  {usage.prompt_token_count} prompt tokens, {usage.candidates_token_count} reply tokens")
@@ -196,6 +263,20 @@ def check_step(step, is_testid):
     return problems
 
 
+def validate_steps(steps, is_testid):
+    """Problems with a whole steps list (empty list = OK)."""
+    if not isinstance(steps, list) or not steps:
+        return ["has no steps"]
+    problems = []
+    if len(steps) > MAX_STEPS:
+        problems.append(f"has {len(steps)} steps (max {MAX_STEPS})")
+    for n, step in enumerate(steps, start=1):
+        problems += [f"step {n}: {p}" for p in check_step(step, is_testid)]
+    if isinstance(steps[-1], dict) and steps[-1].get("action") != "wait":
+        problems.append("last step should be a wait on the result")
+    return problems
+
+
 def validate(plan, release):
     """Adds a "problems" list to each feature, and release-level "problems" to the plan."""
     is_testid = testid_checker(release["testids"])
@@ -219,16 +300,7 @@ def validate(plan, release):
             else:
                 problems.append(f"source commit {sha!r} is not in this release")
 
-        steps = f.get("steps")
-        if not isinstance(steps, list) or not steps:
-            problems.append("has no steps")
-            steps = []
-        if len(steps) > MAX_STEPS:
-            problems.append(f"has {len(steps)} steps (max {MAX_STEPS})")
-        for n, step in enumerate(steps, start=1):
-            problems += [f"step {n}: {p}" for p in check_step(step, is_testid)]
-        if steps and isinstance(steps[-1], dict) and steps[-1].get("action") != "wait":
-            problems.append("last step should be a wait on the result")
+        problems += validate_steps(f.get("steps"), is_testid)
         f["problems"] = problems
 
     release_problems = []
@@ -255,12 +327,7 @@ def make_plan(release):
     for old in llm_dir.glob("reply-*.txt"):  # don't mix replies from an earlier run
         old.unlink()
 
-    prompt = build_prompt(release)
-    (llm_dir / "prompt.txt").write_text(
-        f"=== SYSTEM ===\n{SYSTEM_PROMPT}\n\n=== USER ===\n{prompt}\n", encoding="utf-8"
-    )
-
-    reply = ask_gemini(prompt, llm_dir)
+    reply = ask_gemini(SYSTEM_PROMPT, build_prompt(release), llm_dir)
     features = reply.get("features")
     skipped = reply.get("skipped")
     plan = {
@@ -279,6 +346,24 @@ def make_plan(release):
     plan_path.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     plan["saved_to"] = plan_path
     return plan
+
+
+def repair_steps(release, feature, steps, failed_index, error, visible, llm_dir):
+    """Ask Gemini for corrected steps after a recording failed. Returns them, or None."""
+    prompt = build_repair_prompt(release, feature, steps, failed_index, error, visible)
+    try:
+        reply = ask_gemini(REPAIR_SYSTEM_PROMPT, prompt, llm_dir, prefix=f"repair-{feature['id']}-")
+    except RuntimeError as e:
+        print(f"  Repair failed: {e}")
+        return None
+    new_steps = reply.get("steps")
+    problems = validate_steps(new_steps, testid_checker(release["testids"]))
+    if problems:
+        print("  The repaired steps are not valid:")
+        for p in problems:
+            print(f"    ✗ {p}")
+        return None
+    return new_steps
 
 
 def print_summary(plan):

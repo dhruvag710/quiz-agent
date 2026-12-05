@@ -9,3 +9,6 @@
 
 - Gemini (free tier) plans the demos; it only outputs JSON steps that are validated against the real testids before anything runs.
 - The agent reads code at the release tag (git show), not the working folder, so it always describes what was actually released.
+- Demos are recorded from a git worktree of the release tag, so the video shows exactly what shipped.
+- Self-repair: if a step fails in the browser, Gemini gets the error + the testids visible on screen and returns fixed steps (one retry).
+- GIF in the email (no audio, like Teachmint's), plus an MP4 with an edge-tts voice-over.
