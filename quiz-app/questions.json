@@ -14,6 +14,13 @@
     "answer": 1
   },
   {
+    "id": 19,
+    "subject": "gk",
+    "type": "truefalse",
+    "question": "Mount Everest is the tallest mountain above sea level.",
+    "answer": true
+  },
+  {
     "id": 3,
     "subject": "gk",
     "question": "Who painted the Mona Lisa?",
@@ -26,6 +33,13 @@
     "question": "What is the largest ocean on Earth?",
     "options": ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
     "answer": 3
+  },
+  {
+    "id": 20,
+    "subject": "gk",
+    "type": "truefalse",
+    "question": "The Great Wall of China is visible from the Moon with the naked eye.",
+    "answer": false
   },
   {
     "id": 5,
@@ -56,6 +70,13 @@
     "answer": 2
   },
   {
+    "id": 21,
+    "subject": "maths",
+    "type": "truefalse",
+    "question": "Every square is also a rectangle.",
+    "answer": true
+  },
+  {
     "id": 9,
     "subject": "maths",
     "question": "What is 15% of 200?",
@@ -68,6 +89,13 @@
     "question": "How many sides does a hexagon have?",
     "options": ["5", "6", "7", "8"],
     "answer": 1
+  },
+  {
+    "id": 22,
+    "subject": "maths",
+    "type": "truefalse",
+    "question": "Zero is an odd number.",
+    "answer": false
   },
   {
     "id": 11,
@@ -98,6 +126,13 @@
     "answer": 0
   },
   {
+    "id": 23,
+    "subject": "science",
+    "type": "truefalse",
+    "question": "Sound travels faster than light.",
+    "answer": false
+  },
+  {
     "id": 15,
     "subject": "science",
     "question": "What is the hardest natural substance?",
@@ -110,6 +145,13 @@
     "question": "How many bones are in the adult human body?",
     "options": ["186", "206", "226", "256"],
     "answer": 1
+  },
+  {
+    "id": 24,
+    "subject": "science",
+    "type": "truefalse",
+    "question": "Water boils at 100 °C at sea level.",
+    "answer": true
   },
   {
     "id": 17,

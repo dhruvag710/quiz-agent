@@ -38,3 +38,6 @@ Then open http://127.0.0.1:8000 in your browser.
 Questions live in `quiz-app/questions.json`, each shaped like
 `{"id", "subject", "question", "options": [4 strings], "answer": <index of correct option>}`,
 where `subject` is one of `gk`, `maths` or `science`.
+
+True/False questions add `"type": "truefalse"`, have no `options`, and store `"answer"` as `true` or `false`.
+A question without `type` is treated as multiple choice (`"mcq"`).
