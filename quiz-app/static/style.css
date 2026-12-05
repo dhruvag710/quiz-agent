@@ -70,6 +70,8 @@ h1 {
 
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-primary:hover { background: var(--primary-hover); }
+.btn-secondary { background: var(--primary-soft); color: var(--primary); }
+.btn-secondary:hover { background: #e0e7ff; }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: 0.6; cursor: default; }
 
@@ -227,6 +229,54 @@ h1 {
   font-size: 40px;
   font-weight: 800;
 }
+
+.score-actions { display: flex; gap: 12px; }
+
+/* Review screen: the list scrolls inside the card so the page never does */
+.review { gap: 14px; }
+
+.review-title { margin: 0; font-size: 22px; }
+
+.review-list {
+  max-height: 300px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.review-item {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 14px;
+}
+
+.review-item + .review-item { border-top: 1px solid var(--border); }
+
+.review-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 50%;
+}
+
+.review-item.is-correct .review-mark { color: var(--correct); background: var(--correct-bg); }
+.review-item.is-wrong .review-mark { color: var(--wrong); background: var(--wrong-bg); }
+
+.review-question { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+.review-answers { margin: 0; font-size: 13px; color: var(--muted); }
+.review-answers strong { color: var(--text); }
+.review-item.is-wrong .review-yours { color: var(--wrong); }
+
+.review-footer { display: flex; justify-content: flex-end; }
 
 @media (max-width: 520px) {
   .app { padding: 28px 22px; }

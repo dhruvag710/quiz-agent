@@ -4,6 +4,7 @@ const screens = {
   start: document.getElementById("start-screen"),
   quiz: document.getElementById("quiz-screen"),
   score: document.getElementById("score-screen"),
+  review: document.getElementById("review-screen"),
 };
 
 const subjectCards = document.querySelectorAll(".subject-card");
@@ -20,6 +21,10 @@ const feedback = document.getElementById("feedback");
 const nextBtn = document.getElementById("next-btn");
 const scoreText = document.getElementById("score-text");
 const playAgainBtn = document.getElementById("play-again-btn");
+const reviewBtn = document.getElementById("review-btn");
+const reviewList = document.getElementById("review-list");
+const reviewItemTemplate = document.getElementById("review-item-template");
+const backToScoreBtn = document.getElementById("back-to-score-btn");
 
 const state = {
   subject: null, // { id, name } of the picked subject card
@@ -27,6 +32,7 @@ const state = {
   index: 0, // position of the current question in state.questions
   score: 0,
   answered: false, // has the current question been answered?
+  answers: [], // value the user picked for each question (option index or true/false)
 };
 
 // ---------- Helpers ----------
@@ -127,6 +133,28 @@ function renderScore() {
   showScreen("score");
 }
 
+function renderReview() {
+  reviewList.innerHTML = "";
+  state.questions.forEach((q, i) => {
+    const choices = choicesFor(q);
+    const labelOf = (value) => choices.find((c) => c.value === value).label;
+    const isCorrect = state.answers[i] === q.answer;
+
+    const row = reviewItemTemplate.content.firstElementChild.cloneNode(true);
+    row.classList.add(isCorrect ? "is-correct" : "is-wrong");
+    row.dataset.result = isCorrect ? "correct" : "wrong";
+    const mark = row.querySelector(".review-mark");
+    mark.textContent = isCorrect ? "✓" : "✗";
+    mark.setAttribute("aria-label", isCorrect ? "Right" : "Wrong");
+    row.querySelector(".review-question").textContent = q.question;
+    row.querySelector(".review-yours").textContent = labelOf(state.answers[i]);
+    row.querySelector(".review-correct").textContent = labelOf(q.answer);
+    reviewList.appendChild(row);
+  });
+  showScreen("review");
+  reviewList.scrollTop = 0; // after showScreen: a hidden list ignores scrollTop
+}
+
 // ---------- Actions ----------
 
 function selectSubject(card) {
@@ -162,12 +190,14 @@ async function startQuiz() {
   state.index = 0;
   state.score = 0;
   state.answered = false;
+  state.answers = [];
   renderQuestion();
 }
 
 function selectAnswer(choice) {
   if (state.answered) return;
   state.answered = true;
+  state.answers[state.index] = choice.value;
   if (choice.value === currentQuestion().answer) state.score++;
   renderAnswer(choice);
 }
@@ -186,3 +216,5 @@ subjectCards.forEach((card) => card.addEventListener("click", () => selectSubjec
 startBtn.addEventListener("click", startQuiz);
 nextBtn.addEventListener("click", nextQuestion);
 playAgainBtn.addEventListener("click", backToStart);
+reviewBtn.addEventListener("click", renderReview);
+backToScoreBtn.addEventListener("click", renderScore);

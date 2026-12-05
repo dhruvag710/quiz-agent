@@ -53,8 +53,31 @@
     <section id="score-screen" class="screen screen-center" data-testid="score-screen" hidden>
       <p class="score-label"><span id="score-subject" class="subject-label" data-testid="score-subject"></span> · Quiz complete</p>
       <p id="score-text" class="score-text" data-testid="score-text"></p>
-      <button id="play-again-btn" class="btn btn-primary" type="button" data-testid="play-again-btn">Play again</button>
+      <div class="score-actions">
+        <button id="review-btn" class="btn btn-secondary" type="button" data-testid="review-btn">Review answers</button>
+        <button id="play-again-btn" class="btn btn-primary" type="button" data-testid="play-again-btn">Play again</button>
+      </div>
     </section>
+
+    <!-- Review screen -->
+    <section id="review-screen" class="screen review" data-testid="review-screen" hidden>
+      <h2 class="review-title">Review answers</h2>
+      <ol id="review-list" class="review-list"></ol>
+      <div class="review-footer">
+        <button id="back-to-score-btn" class="btn btn-primary" type="button" data-testid="back-to-score-btn">Back to score</button>
+      </div>
+    </section>
+
+    <!-- One row of the review list, filled in by app.js -->
+    <template id="review-item-template">
+      <li class="review-item" data-testid="review-item">
+        <span class="review-mark"></span>
+        <div>
+          <p class="review-question"></p>
+          <p class="review-answers">Your answer: <strong class="review-yours"></strong> · Correct answer: <strong class="review-correct"></strong></p>
+        </div>
+      </li>
+    </template>
 
   </main>
   <script src="/static/app.js"></script>
