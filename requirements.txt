@@ -4,3 +4,4 @@ google-genai
 python-dotenv
 playwright
 edge-tts
+jinja2

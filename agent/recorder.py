@@ -269,6 +269,12 @@ def record_release(to_ref):
     media_dir.mkdir(parents=True, exist_ok=True)
     for old in llm_dir.glob("repair-*.txt"):  # don't mix repairs from an earlier run
         old.unlink()
+    # Feature ids can change between runs, so clear the old GIFs/MP4s instead of overwriting.
+    if not media_dir.resolve().is_relative_to(config.OUT_DIR.resolve()):
+        raise RuntimeError(f"Refusing to clear {media_dir}: it is not inside {config.OUT_DIR}")
+    for old in media_dir.iterdir():
+        if old.is_file():
+            old.unlink()
 
     with tempfile.TemporaryDirectory(prefix="quiz-videos-", ignore_cleanup_errors=True) as work:
         work = Path(work)

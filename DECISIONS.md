@@ -12,3 +12,5 @@
 - Demos are recorded from a git worktree of the release tag, so the video shows exactly what shipped.
 - Self-repair: if a step fails in the browser, Gemini gets the error + the testids visible on screen and returns fixed steps (one retry).
 - GIF in the email (no audio, like Teachmint's), plus an MP4 with an edge-tts voice-over.
+- The email copies the structure of Teachmint's real product-update email (emoji subject, warm intro, "leading the drop" sections, GIF per feature). Their email isn't in the repo since it's internal.
+- Gemini writes the text; a fixed HTML template does the layout, so the email always renders correctly.

@@ -11,6 +11,7 @@ working folder, so we always describe exactly what was released.
 
 import re
 import subprocess
+from datetime import datetime
 
 from .config import ROOT
 
@@ -67,6 +68,14 @@ def resolve_range(from_ref=None, to_ref=None):
         except RuntimeError:
             raise RuntimeError(f"Unknown git ref: {ref}")
     return from_ref, to_ref
+
+
+def tag_date(ref):
+    """When the release was tagged (for a lightweight tag or a commit: the commit date)."""
+    date = git("for-each-ref", f"refs/tags/{ref}", "--format=%(creatordate:iso-strict)").strip()
+    if not date:
+        date = git("log", "-1", "--format=%cI", ref).strip()
+    return datetime.fromisoformat(date)
 
 
 def truncate(text, limit):

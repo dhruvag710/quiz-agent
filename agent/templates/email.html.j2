@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ subject }}</title>
+</head>
+{%- set font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" %}
+<body style="margin:0; padding:0; background-color:#f3f4f6;">
+  <!-- Preheader: shown after the subject in the inbox, hidden in the email itself -->
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#f3f4f6; opacity:0;">{{ preheader }}</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:640px;">
+
+          <!-- Draft header -->
+          <tr>
+            <td style="padding:14px 18px; background-color:#ffffff; border:1px dashed #cbd5e1; border-radius:10px; font-family:{{ font }}; font-size:13px; line-height:20px; color:#374151;">
+              <div style="padding-bottom:6px; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#9ca3af;">Draft</div>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="padding:2px 12px 2px 0; vertical-align:top; color:#6b7280; font-family:{{ font }}; font-size:13px;">From:</td>
+                  <td style="padding:2px 0; font-family:{{ font }}; font-size:13px; color:#111827;">{{ sender }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:2px 12px 2px 0; vertical-align:top; color:#6b7280; font-family:{{ font }}; font-size:13px;">To:</td>
+                  <td style="padding:2px 0; font-family:{{ font }}; font-size:13px; color:#111827;">{{ recipient }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:2px 12px 2px 0; vertical-align:top; color:#6b7280; font-family:{{ font }}; font-size:13px;">Subject:</td>
+                  <td style="padding:2px 0; font-family:{{ font }}; font-size:13px; font-weight:700; color:#111827;">{{ subject }}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr><td style="height:16px; line-height:16px; font-size:0;">&nbsp;</td></tr>
+
+          <!-- Email body -->
+          <tr>
+            <td style="padding:32px 24px; background-color:#ffffff; border-radius:14px; font-family:{{ font }}; color:#1f2937;">
+              <p style="margin:0 0 16px; font-size:16px; line-height:24px;">{{ greeting }}</p>
+              <p style="margin:0 0 16px; font-size:16px; line-height:26px;">{{ intro }}</p>
+              <p style="margin:0; font-size:16px; line-height:24px;">Let's get to it.</p>
+
+              {%- for section in sections %}
+              <h2 style="margin:36px 0 0; font-family:{{ font }}; font-size:20px; line-height:28px; font-weight:700; color:#111827;">{{ section.heading }}</h2>
+              {%- for f in section.features %}
+              <p style="margin:24px 0 6px; font-size:17px; line-height:24px; font-weight:700; color:#111827;">{{ f.emoji }} {{ f.title }}</p>
+              <p style="margin:0 0 12px; font-size:15px; line-height:24px; color:#374151;">{{ f.summary }}</p>
+              {%- if f.gif %}
+              <img src="{{ f.gif }}" width="592" alt="{{ f.title }}: demo" style="display:block; width:100%; max-width:592px; height:auto; border:1px solid #e5e7eb; border-radius:12px;">
+              {%- if f.mp4 %}
+              <p style="margin:8px 0 0; font-size:13px; line-height:20px;">
+                <a href="{{ f.mp4 }}" style="color:#4f46e5; text-decoration:none; font-weight:600;">▶ {% if f.voiceover %}Watch with voice-over{% else %}Watch the video{% endif %} ({{ f.mp4_seconds }}s)</a>
+              </p>
+              {%- endif %}
+              {%- endif %}
+              {%- endfor %}
+              {%- endfor %}
+
+              <p style="margin:36px 0 0; font-size:16px; line-height:24px;">
+                {%- for line in signoff_lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor -%}
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:16px 24px; font-family:{{ font }}; font-size:12px; line-height:18px; color:#6b7280; text-align:center;">
+              Written and recorded automatically by the release agent from the code changes in {{ tag }}.
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

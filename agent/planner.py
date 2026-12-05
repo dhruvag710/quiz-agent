@@ -17,6 +17,9 @@ ALLOWED_ACTIONS = {"click", "type", "wait"}
 MAX_STEPS = 25
 MAX_NARRATION_WORDS = 45
 MAX_LEAD_FEATURES = 3
+WORDS_PER_SECOND = 2.5  # speaking speed of the voice-over
+SECONDS_PER_ACTION = 1.2  # a recorded click or type step: cursor move + pause (see recorder.py)
+START_SECONDS = 0.7  # the recording shows the start screen briefly before the first step
 FEATURE_FIELDS = ["id", "emoji", "title", "tier", "summary", "narration", "source_commits", "steps"]
 
 SYSTEM_PROMPT = """\
@@ -52,8 +55,12 @@ Rules:
 - tier: "lead" for the most visible features (at most <MAX_LEAD_FEATURES>); "more" for the rest.
 - summary: 2-3 plain sentences for teachers: what it does and how to use it.
   No technical words (testid, commit, JSON, refactor, API, ...).
-- narration: voice-over for the demo video, under <MAX_NARRATION_WORDS> words. Describe only
-  what the steps actually show, in the same order. Do not mention anything the steps don't do.
+- narration: voice-over for the demo video. Describe only what the steps actually show, in the
+  same order. Do not mention anything the steps don't do. Match its length to the demo: aim for
+  about <WORDS_PER_SECOND> words per second of demo. The demo takes about <SECONDS_PER_ACTION>
+  seconds per click or type step, plus its waits. So a demo of a few steps gets one short
+  sentence, and a long demo (20 steps or so) gets a longer narration of 35-44 words.
+  Always under <MAX_NARRATION_WORDS> words.
 - steps: how to demo the feature in the browser, following the step rules below.
 
 """
@@ -96,6 +103,8 @@ def fill_limits(text):
     return (
         text.replace("<MAX_STEPS>", str(MAX_STEPS))
         .replace("<MAX_NARRATION_WORDS>", str(MAX_NARRATION_WORDS))
+        .replace("<WORDS_PER_SECOND>", str(WORDS_PER_SECOND))
+        .replace("<SECONDS_PER_ACTION>", str(SECONDS_PER_ACTION))
         .replace("<MAX_LEAD_FEATURES>", str(MAX_LEAD_FEATURES))
     )
 
@@ -277,6 +286,20 @@ def validate_steps(steps, is_testid):
     return problems
 
 
+def demo_seconds(steps):
+    """Rough length of the recorded demo, to check the narration fits."""
+    seconds = START_SECONDS
+    for step in steps if isinstance(steps, list) else []:
+        if not isinstance(step, dict):
+            continue
+        if step.get("action") == "wait":
+            ms = step.get("ms")
+            seconds += ms / 1000 if isinstance(ms, (int, float)) else 0
+        else:
+            seconds += SECONDS_PER_ACTION
+    return seconds
+
+
 def validate(plan, release):
     """Adds a "problems" list to each feature, and release-level "problems" to the plan."""
     is_testid = testid_checker(release["testids"])
@@ -291,8 +314,15 @@ def validate(plan, release):
         if f.get("tier") not in ("lead", "more"):
             problems.append(f'tier must be "lead" or "more", got {f.get("tier")!r}')
         words = len(str(f.get("narration", "")).split())
+        seconds = demo_seconds(f.get("steps"))
+        fit = round(WORDS_PER_SECOND * seconds)
+        target = min(fit, MAX_NARRATION_WORDS - 1)
         if words >= MAX_NARRATION_WORDS:
             problems.append(f"narration has {words} words (must be under {MAX_NARRATION_WORDS})")
+        elif words > fit + 3:  # a little slack: the estimate is rough
+            problems.append(f"narration has {words} words, but the demo is about {seconds:.0f} s (~{fit} words fit)")
+        elif words < target / 2:
+            problems.append(f"narration has only {words} words for a demo of about {seconds:.0f} s (aim for ~{target})")
         for sha in f.get("source_commits") or []:
             match = find_commit(sha, commits)
             if match:
