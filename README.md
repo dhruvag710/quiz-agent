@@ -27,6 +27,19 @@ uvicorn server:app --reload
 
 Then open http://127.0.0.1:8000 in your browser.
 
+## Release agent
+
+Needs a `.env` file in the project root with `GEMINI_API_KEY` and `GEMINI_MODEL`.
+From the project root:
+
+```powershell
+python -m agent plan
+```
+
+This compares the newest git tag with the tag before it (or pass `--from v1.0 --to v1.1`),
+asks Gemini which user-facing features the release contains plus click steps to demo each one,
+and saves the result to `out/<tag>/plan.json` (the prompt and raw reply go to `out/<tag>/llm/`).
+
 ## API
 
 | Method | Path             | Returns                  |

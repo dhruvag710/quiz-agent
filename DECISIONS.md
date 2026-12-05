@@ -6,3 +6,6 @@
 - One repo: quiz-app/ and agent/ side by side. The agent only reads changes inside quiz-app/.
 - Releases are git tags (v1.0, v1.1...). A new tag is the signal for the agent.
 - .gitattributes forces LF line endings so diffs stay clean for the agent.
+
+- Gemini (free tier) plans the demos; it only outputs JSON steps that are validated against the real testids before anything runs.
+- The agent reads code at the release tag (git show), not the working folder, so it always describes what was actually released.
