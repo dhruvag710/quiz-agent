@@ -14,3 +14,4 @@
 - GIF in the email (no audio, like Teachmint's), plus an MP4 with an edge-tts voice-over.
 - The email copies the structure of Teachmint's real product-update email (emoji subject, warm intro, "leading the drop" sections, GIF per feature). Their email isn't in the repo since it's internal.
 - Gemini writes the text; a fixed HTML template does the layout, so the email always renders correctly.
+- The email is addressed to users, with a {{first_name}} placeholder so a sending tool can personalise it for each recipient.

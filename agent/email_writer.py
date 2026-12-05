@@ -14,18 +14,19 @@ from . import config, git_reader, planner
 
 PRODUCT = "Quiz App"
 SENDER = "Quiz App Product Updates <product.updates@quizapp.example>"
-RECIPIENT = "Teachmint Team <team@teachmint.com>"
-GREETING = "Hi Teachmint team,"
+RECIPIENT = "All Quiz App users"
+GREETING = "Hi {{first_name}},"  # placeholder: the email tool fills in each user's name when sending
 SIGNOFF = "Happy teaching,\nThe Quiz App team"
 TEMPLATES = Path(__file__).parent / "templates"
 NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"]
 
 SYSTEM_PROMPT = """\
-You write the monthly product-update email for Quiz App, a quiz web app for teachers.
-The email goes to the Teachmint team. Reply with JSON only."""
+You write the monthly product-update email for Quiz App, a quiz web app.
+The email goes to Quiz App's users: teachers and students. Reply with JSON only."""
 
 TASK = """\
-Write the text of the product-update email for these features.
+Write the text of the product-update email for these features. The readers are Quiz App
+users (teachers and students): speak directly to them ("you can now..."), not about them.
 
 Return JSON with exactly this shape:
 {
@@ -33,6 +34,7 @@ Return JSON with exactly this shape:
   "preheader": "...",
   "greeting": "...",
   "intro": "...",
+  "summaries": [{"id": "<feature id>", "summary": "..."}],
   "sections": [{"heading": "...", "feature_ids": ["..."]}],
   "signoff": "..."
 }
@@ -41,10 +43,15 @@ Style rules:
 - subject: exactly "🚀 Product Updates: <MONTH> in <PRODUCT>".
 - preheader: one short line (under 90 characters) shown after the subject in the inbox,
   naming the highlights.
-- greeting: exactly "<GREETING>"
+- greeting: exactly "<GREETING>" (a placeholder: the email tool fills in each reader's
+  name when sending, so keep it exactly as written).
 - intro: one warm, conversational paragraph of 3-4 sentences that names the highlights in
-  plain words. Open with a hook like "Another month, another drop". No hype words (such as
-  exciting, amazing, game-changing, powerful, seamless, revolutionary) and no exclamation marks.
+  plain words, speaking directly to the reader. Open with a hook like "Another month, another
+  drop". No hype words (such as exciting, amazing, game-changing, powerful, seamless,
+  revolutionary) and no exclamation marks.
+- summaries: one per feature. Rewrite the feature's summary above as 2-3 plain sentences
+  speaking directly to the reader ("You can now..."): what it does and how to use it.
+  Keep the facts, no hype words.
 - Do NOT write "Let's get to it." anywhere: the template adds that line after the intro.
 - sections: the "lead" features first, in one section with a heading like
   "<LEAD_WORD> features leading the drop" (there are <LEAD_COUNT> lead features; spell the
@@ -118,6 +125,10 @@ def check_text(text, month):
             text[key] = default
             fixes.append(f"{key} was missing; used the default")
 
+    if text["greeting"] != GREETING:  # the email tool needs the placeholder exactly as is
+        fixes.append(f"greeting was {text['greeting']!r}; replaced with {GREETING!r}")
+        text["greeting"] = GREETING
+
     without = re.sub(r"\s*Let['’]s get to it\.?", "", text["intro"], flags=re.IGNORECASE).strip()
     if without != text["intro"].strip():
         text["intro"] = without
@@ -129,6 +140,22 @@ def check_text(text, month):
     return text, fixes, warnings
 
 
+def pick_summaries(summaries, features):
+    """The email's (reader-facing) summary per feature id; falls back to the plan's summary."""
+    given = {}
+    for item in summaries if isinstance(summaries, list) else []:
+        if isinstance(item, dict) and isinstance(item.get("summary"), str) and item["summary"].strip():
+            given[item.get("id")] = item["summary"].strip()
+    picked, fixes = {}, []
+    for f in features:
+        if f["id"] in given:
+            picked[f["id"]] = given[f["id"]]
+        else:
+            picked[f["id"]] = f.get("summary", "")
+            fixes.append(f"no email summary for {f['id']}; used the plan's summary")
+    return picked, fixes
+
+
 def media_link(path, out_dir):
     """Path of a media file relative to email.html, or None if it doesn't exist."""
     if not path or not (config.ROOT / path).exists():
@@ -136,7 +163,7 @@ def media_link(path, out_dir):
     return (config.ROOT / path).relative_to(out_dir).as_posix()
 
 
-def render(text, sections, plan, out_dir):
+def render(text, sections, summaries, plan, out_dir):
     features = {f["id"]: f for f in plan["features"]}
     rendered = []
     for section in sections:
@@ -147,7 +174,7 @@ def render(text, sections, plan, out_dir):
             items.append({
                 "emoji": f.get("emoji", ""),
                 "title": f.get("title", fid),
-                "summary": f.get("summary", ""),
+                "summary": summaries[fid],
                 "gif": media_link(f.get("gif"), out_dir) if recorded else None,
                 "mp4": media_link(f.get("mp4"), out_dir) if recorded else None,
                 "mp4_seconds": round(f.get("mp4_seconds") or 0),
@@ -188,14 +215,16 @@ def write_email(to_ref):
 
     text, fixes, warnings = check_text(text, month)
     sections, section_fixes = fix_sections(text.get("sections"), plan["features"])
-    fixes += section_fixes
+    summaries, summary_fixes = pick_summaries(text.get("summaries"), plan["features"])
+    fixes += section_fixes + summary_fixes
 
     email_path = out_dir / "email.html"
-    email_path.write_text(render(text, sections, plan, out_dir), encoding="utf-8")
+    email_path.write_text(render(text, sections, summaries, plan, out_dir), encoding="utf-8")
     return {
         "path": email_path,
         "text": text,
         "sections": sections,
+        "summaries": summaries,
         "features": {f["id"]: f for f in plan["features"]},
         "fixes": fixes,
         "warnings": warnings,
@@ -204,8 +233,10 @@ def write_email(to_ref):
 
 def print_summary(email):
     text = email["text"]
-    print(f"\nSubject:   {text['subject']}")
+    print(f"\nTo:        {RECIPIENT}")
+    print(f"Subject:   {text['subject']}")
     print(f"Preheader: {text['preheader']}")
+    print(f"Greeting:  {text['greeting']}")
     print(f"Intro:     {text['intro']}")
     for section in email["sections"]:
         print(f"\n  {section['heading']}")
@@ -213,6 +244,7 @@ def print_summary(email):
             f = email["features"][fid]
             media = "GIF + MP4" if f.get("status") in ("recorded", "repaired") else "text only (not recorded)"
             print(f"    {f.get('emoji', '')}  {f.get('title', fid)}  [{media}]")
+            print(f"        {email['summaries'][fid]}")
     for fix in email["fixes"]:
         print(f"  fixed: {fix}")
     for warning in email["warnings"]:
