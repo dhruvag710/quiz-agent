@@ -21,56 +21,18 @@ const nextBtn = document.getElementById("next-btn");
 const scoreText = document.getElementById("score-text");
 const playAgainBtn = document.getElementById("play-again-btn");
 
-let subject = null; // { id, name } of the picked subject card
-let questions = [];
-let current = 0;
-let score = 0;
-let choices = []; // answer buttons for the current question: { value, label, testid }
+const state = {
+  subject: null, // { id, name } of the picked subject card
+  questions: [], // questions for the picked subject
+  index: 0, // position of the current question in state.questions
+  score: 0,
+  answered: false, // has the current question been answered?
+};
 
-function showScreen(name) {
-  for (const [key, el] of Object.entries(screens)) {
-    el.hidden = key !== name;
-  }
-}
+// ---------- Helpers ----------
 
-function selectSubject(card) {
-  subject = {
-    id: card.dataset.subject,
-    name: card.querySelector(".subject-name").textContent,
-  };
-  subjectCards.forEach((c) => c.setAttribute("aria-pressed", String(c === card)));
-  startBtn.disabled = false;
-}
-
-function backToStart() {
-  subject = null;
-  subjectCards.forEach((c) => c.setAttribute("aria-pressed", "false"));
-  startBtn.disabled = true;
-  showScreen("start");
-}
-
-async function startQuiz() {
-  if (!subject) return;
-  startBtn.disabled = true;
-  errorMessage.hidden = true;
-  try {
-    const res = await fetch("/api/questions");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const all = await res.json();
-    questions = all.filter((q) => q.subject === subject.id);
-    if (!questions.length) throw new Error(`No questions for ${subject.id}`);
-  } catch (err) {
-    errorMessage.textContent = "Could not load questions. Is the server running?";
-    errorMessage.hidden = false;
-    return;
-  } finally {
-    startBtn.disabled = false;
-  }
-  current = 0;
-  score = 0;
-  subjectLabel.textContent = subject.name;
-  showScreen("quiz");
-  renderQuestion();
+function currentQuestion() {
+  return state.questions[state.index];
 }
 
 // Questions without a "type" are multiple choice.
@@ -89,17 +51,35 @@ function choicesFor(q) {
   return q.options.map((label, i) => ({ value: i, label, testid: `option-${i}` }));
 }
 
+function showScreen(name) {
+  for (const [key, el] of Object.entries(screens)) {
+    el.hidden = key !== name;
+  }
+}
+
+// ---------- Rendering ----------
+
+function renderStart() {
+  subjectCards.forEach((card) =>
+    card.setAttribute("aria-pressed", String(card.dataset.subject === state.subject?.id))
+  );
+  startBtn.disabled = !state.subject;
+  showScreen("start");
+}
+
 function renderQuestion() {
-  const q = questions[current];
-  progressText.textContent = `Question ${current + 1} of ${questions.length}`;
-  progressFill.style.width = `${(current / questions.length) * 100}%`;
+  const q = currentQuestion();
+  const total = state.questions.length;
+
+  subjectLabel.textContent = state.subject.name;
+  progressText.textContent = `Question ${state.index + 1} of ${total}`;
+  progressFill.style.width = `${(state.index / total) * 100}%`;
   questionText.textContent = q.question;
   typeBadge.hidden = !isTrueFalse(q);
   optionsList.classList.toggle("options-tf", isTrueFalse(q));
 
-  choices = choicesFor(q);
   optionsList.innerHTML = "";
-  choices.forEach((choice) => {
+  choicesFor(q).forEach((choice) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "option";
@@ -111,17 +91,20 @@ function renderQuestion() {
 
   feedback.hidden = true;
   nextBtn.hidden = true;
+  showScreen("quiz");
 }
 
-function selectAnswer(choice) {
-  const q = questions[current];
-  const isCorrect = choice.value === q.answer;
-  if (isCorrect) score++;
+// Updates the current question in place (no re-render) once it has been answered.
+function renderAnswer(picked) {
+  const q = currentQuestion();
+  const total = state.questions.length;
+  const choices = choicesFor(q);
+  const isCorrect = picked.value === q.answer;
 
   [...optionsList.children].forEach((btn, i) => {
     btn.disabled = true;
     if (choices[i].value === q.answer) btn.classList.add("correct");
-    else if (choices[i] === choice) btn.classList.add("wrong");
+    else if (choices[i].value === picked.value) btn.classList.add("wrong");
   });
 
   const rightChoice = choices.find((c) => c.value === q.answer);
@@ -132,25 +115,71 @@ function selectAnswer(choice) {
   feedback.className = `feedback ${isCorrect ? "is-correct" : "is-wrong"}`;
   feedback.hidden = false;
 
-  progressFill.style.width = `${((current + 1) / questions.length) * 100}%`;
-  nextBtn.textContent = current === questions.length - 1 ? "See score" : "Next";
+  progressFill.style.width = `${((state.index + 1) / total) * 100}%`;
+  nextBtn.textContent = state.index === total - 1 ? "See score" : "Next";
   nextBtn.hidden = false;
   nextBtn.focus();
 }
 
-function nextQuestion() {
-  current++;
-  if (current < questions.length) {
-    renderQuestion();
-  } else {
-    showScore();
-  }
+function renderScore() {
+  scoreSubject.textContent = state.subject.name;
+  scoreText.textContent = `You scored ${state.score}/${state.questions.length}`;
+  showScreen("score");
 }
 
-function showScore() {
-  scoreSubject.textContent = subject.name;
-  scoreText.textContent = `You scored ${score}/${questions.length}`;
-  showScreen("score");
+// ---------- Actions ----------
+
+function selectSubject(card) {
+  state.subject = {
+    id: card.dataset.subject,
+    name: card.querySelector(".subject-name").textContent,
+  };
+  renderStart();
+}
+
+function backToStart() {
+  state.subject = null;
+  renderStart();
+}
+
+async function startQuiz() {
+  if (!state.subject) return;
+  startBtn.disabled = true;
+  errorMessage.hidden = true;
+  try {
+    const res = await fetch("/api/questions");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const all = await res.json();
+    state.questions = all.filter((q) => q.subject === state.subject.id);
+    if (!state.questions.length) throw new Error(`No questions for ${state.subject.id}`);
+  } catch (err) {
+    errorMessage.textContent = "Could not load questions. Is the server running?";
+    errorMessage.hidden = false;
+    return;
+  } finally {
+    startBtn.disabled = false;
+  }
+  state.index = 0;
+  state.score = 0;
+  state.answered = false;
+  renderQuestion();
+}
+
+function selectAnswer(choice) {
+  if (state.answered) return;
+  state.answered = true;
+  if (choice.value === currentQuestion().answer) state.score++;
+  renderAnswer(choice);
+}
+
+function nextQuestion() {
+  state.index++;
+  state.answered = false;
+  if (state.index < state.questions.length) {
+    renderQuestion();
+  } else {
+    renderScore();
+  }
 }
 
 subjectCards.forEach((card) => card.addEventListener("click", () => selectSubject(card)));
