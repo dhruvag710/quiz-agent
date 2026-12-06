@@ -17,6 +17,7 @@ const typeBadge = document.getElementById("question-type-badge");
 const progressFill = document.getElementById("progress-fill");
 const questionText = document.getElementById("question-text");
 const optionsList = document.getElementById("options-list");
+const hintBtn = document.getElementById("hint-btn");
 const feedback = document.getElementById("feedback");
 const nextBtn = document.getElementById("next-btn");
 const scoreText = document.getElementById("score-text");
@@ -32,6 +33,7 @@ const state = {
   index: 0, // position of the current question in state.questions
   score: 0,
   answered: false, // has the current question been answered?
+  removed: [], // option indexes the hint took away on the current question (empty = hint not used)
   answers: [], // value the user picked for each question (option index or true/false)
 };
 
@@ -95,9 +97,21 @@ function renderQuestion() {
     optionsList.appendChild(btn);
   });
 
+  hintBtn.hidden = isTrueFalse(q);
+  hintBtn.disabled = false;
   feedback.hidden = true;
   nextBtn.hidden = true;
   showScreen("quiz");
+}
+
+// Fades out the options the hint removed and uses up the hint for this question.
+function renderHint() {
+  state.removed.forEach((i) => {
+    const btn = optionsList.children[i];
+    btn.classList.add("removed");
+    btn.disabled = true;
+  });
+  hintBtn.disabled = true;
 }
 
 // Updates the current question in place (no re-render) once it has been answered.
@@ -119,6 +133,7 @@ function renderAnswer(picked) {
     : `Wrong. The answer is ${rightChoice.label}.`;
   feedback.dataset.result = isCorrect ? "correct" : "wrong";
   feedback.className = `feedback ${isCorrect ? "is-correct" : "is-wrong"}`;
+  hintBtn.hidden = true;
   feedback.hidden = false;
 
   progressFill.style.width = `${((state.index + 1) / total) * 100}%`;
@@ -190,12 +205,23 @@ async function startQuiz() {
   state.index = 0;
   state.score = 0;
   state.answered = false;
+  state.removed = [];
   state.answers = [];
   renderQuestion();
 }
 
+// Multiple choice only: removes two wrong options at random, once per question.
+function useHint() {
+  const q = currentQuestion();
+  if (state.answered || isTrueFalse(q) || state.removed.length) return;
+  const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answer);
+  const keep = wrong[Math.floor(Math.random() * wrong.length)];
+  state.removed = wrong.filter((i) => i !== keep);
+  renderHint();
+}
+
 function selectAnswer(choice) {
-  if (state.answered) return;
+  if (state.answered || state.removed.includes(choice.value)) return;
   state.answered = true;
   state.answers[state.index] = choice.value;
   if (choice.value === currentQuestion().answer) state.score++;
@@ -205,6 +231,7 @@ function selectAnswer(choice) {
 function nextQuestion() {
   state.index++;
   state.answered = false;
+  state.removed = [];
   if (state.index < state.questions.length) {
     renderQuestion();
   } else {
@@ -214,6 +241,7 @@ function nextQuestion() {
 
 subjectCards.forEach((card) => card.addEventListener("click", () => selectSubject(card)));
 startBtn.addEventListener("click", startQuiz);
+hintBtn.addEventListener("click", useHint);
 nextBtn.addEventListener("click", nextQuestion);
 playAgainBtn.addEventListener("click", backToStart);
 reviewBtn.addEventListener("click", renderReview);

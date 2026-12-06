@@ -198,7 +198,9 @@ h1 {
 }
 
 .option:disabled { cursor: default; }
-.option:disabled:not(.correct):not(.wrong) { opacity: 0.5; }
+.option:disabled:not(.correct):not(.wrong):not(.removed) { opacity: 0.5; }
+/* Hint: the two removed options fade out but keep their place in the grid */
+.option.removed { opacity: 0.15; transition-duration: 0.4s; }
 .option.correct { border-color: var(--correct); background: var(--correct-bg); }
 .option.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
 
