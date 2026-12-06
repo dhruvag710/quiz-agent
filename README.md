@@ -12,6 +12,7 @@ Demo video: https://drive.google.com/file/d/1zKXn89dSQuiLASUMn45LhEEmlXLmQMwG/vi
 - **Records each demo:** Playwright clicks through the released app. If a step fails, Gemini repairs the steps and the demo is recorded again.
 - **Makes the media:** FFmpeg turns each recording into a GIF, plus an MP4 with an edge-tts voice-over.
 - **Writes the email:** Gemini writes the text, and a fixed HTML template lays it out as an email draft.
+- **Sends it (optional):** through Gmail SMTP, with the GIFs embedded inline. By default the agent stops at the draft, so a person approves it first.
 
 ## Example output
 
@@ -41,7 +42,12 @@ Create a `.env` file in the project root:
 ```
 GEMINI_API_KEY=your-key
 GEMINI_MODEL=gemini-3.1-flash-lite
+SMTP_USER=you@gmail.com
+SMTP_APP_PASSWORD=your-app-password
 ```
+
+The two `SMTP_` keys are only needed for sending. `SMTP_APP_PASSWORD` is a Google App Password,
+not the account password; App Passwords need 2-Step Verification on the Google account.
 
 Run the quiz app, then open http://127.0.0.1:8000:
 
@@ -64,10 +70,28 @@ Run these from the project root.
 | `python -m agent plan` | Step 1 only: Gemini's plan → `plan.json`. |
 | `python -m agent record` | Step 2 only: records the plan's demos → GIFs and MP4s in `media/`. |
 | `python -m agent email` | Step 3 only: writes `email.html` from `plan.json`. |
+| `python -m agent send <folder> --to <email> [--name <first name>] [--asset-base-url <url>]` | Sends a finished email through Gmail, e.g. `send examples/v1.2-single-release --to someone@example.com --name Sam`. |
 
 `plan`, `record` and `email` take `--to <tag>`, and `plan` also takes `--from <tag>`.
 Output goes to `out/<to-tag>/`, so a roundup and a single release with the same `--to` share
 that folder. `watch` keeps the last processed tag in `out/state.json`.
+
+**Sending.** By default `run` and `watch` stop at the draft. Add `--send-to <email>` to send each
+finished draft automatically. `send` builds the email from the folder's `email.html`, then:
+- removes the draft header;
+- fills in `{{first_name}}` with `--name` (or "there");
+- embeds the GIFs inline (`cid:` images in a `multipart/related` part). With `--asset-base-url <url>`,
+  it links them as `<url>/<file>.gif` instead, for example from a GitHub raw URL of the folder's
+  `media/`;
+- adds a plain-text version;
+- handles the voice-over MP4s in one of three ways:
+  - **under 15 MB together:** they're attached, with one line before the sign-off pointing to them;
+  - **with `--asset-base-url`:** they're not attached, and each feature keeps a
+    "▶ Watch with voice-over" link to `<url>/<file>.mp4`;
+  - **too large:** they're left out, with no video lines.
+
+The From address is `Quiz App Product Updates <SMTP_USER>`, and the subject is the one from that
+run.
 
 ## How it works
 
@@ -79,7 +103,8 @@ new git tag              (watch checks every 30 s)
   ├─ recorder       worktree of the tag + uvicorn + Playwright → one video per feature
   │                 (a step fails → Gemini repairs the steps → recorded once more)
   ├─ media          FFmpeg → GIF (opens on the result) · edge-tts voice-over → MP4
-  └─ email_writer   Gemini → email text → Jinja2 template → out/<tag>/email.html (draft)
+  ├─ email_writer   Gemini → email text → Jinja2 template → out/<tag>/email.html (draft)
+  └─ sender         only with --send-to (or `send`): Gmail SMTP, GIFs inline, MP4s attached
 ```
 
 **Reading code at the tag.** Everything is read from git at the release tag (`git show <tag>:<path>`),
@@ -140,6 +165,7 @@ agent/
   recorder.py                 git worktree + uvicorn + Playwright recording with self-repair
   media.py                    FFmpeg GIFs and MP4s, edge-tts voice-over
   email_writer.py             Gemini email text → rendered HTML draft
+  sender.py                   sends a finished email through Gmail SMTP
   templates/email.html.j2     the email layout
 examples/                     two finished runs (see Example output)
 ```
@@ -164,16 +190,17 @@ ignores them.
 - **Results vary between runs.** Gemini's lead/more split and its wording (titles, summaries,
   narration and the email text) can change from one run to the next for the same release.
   Feature ids can change too, so `record` clears `out/<tag>/media/` before each run.
-- **It stops at a draft.** Nothing is sent. `email.html` is for a person to review, the
-  Unsubscribe link is a placeholder, and `{{first_name}}` is left for a sending tool to fill in.
+- **Sending is basic.** By default it still stops at a draft for a person to approve. When it
+  does send (with `send` or `--send-to`), it sends one email to one address through Gmail SMTP,
+  so Gmail's daily sending limits apply. The Unsubscribe link is still a placeholder.
 - **Watch mode polls local tags.** It doesn't fetch tags from the remote. "Newest" means the
   highest version name, so release tags should look like `vX.Y`. A release that fails isn't
   retried automatically; the watcher prints the command to retry it.
 
 ## At scale
 
-To send to many users, a person would approve the draft first. Approval would put one send job
-per recipient on a queue. Workers would send in batches through an email provider, within its rate
+Today `send` emails one address through Gmail. To send to many users, a person would approve the
+draft first. Approval would put one send job per recipient on a queue. Workers would send in batches through an email provider, within its rate
 limits, and retry failures with backoff. A per-user idempotency key (release + user id) would make
 sure nobody gets the email twice. The GIFs and MP4s would be hosted on a CDN with absolute URLs,
 and `{{first_name}}` would be filled in for each user at send time.

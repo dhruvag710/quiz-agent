@@ -1,24 +1,24 @@
 {
   "subject": "🚀 Product Updates: December in Quiz App",
-  "preheader": "Subject-specific quizzes, True/False questions, and answer reviews are here.",
+  "preheader": "Subject-specific quizzes, True/False modes, answer reviews, and helpful hints.",
   "greeting": "Hi {{first_name}},",
-  "intro": "Another month, another drop. We have spent December working on ways to make your time in the app more efficient and helpful. You can now sort your quizzes by subject, include true or false questions, and review specific results with your students. These updates are intended to help you manage your classroom flow with more control.",
+  "intro": "Another month, another drop of updates for Quiz App. We have focused this time on making the quiz experience more specific, informative, and accessible. You can now filter by subject, toggle true or false questions, review your completed sessions, and use hints when you need support.",
   "summaries": [
     {
       "id": "subject-picker",
-      "summary": "You can now customize your lesson by picking a specific subject area. Select from General Knowledge, Maths, or Science before starting your quiz to see relevant questions."
+      "summary": "You can now choose a specific subject before you begin a quiz. Select from General Knowledge, Maths, or Science to ensure the questions align with your current learning goals."
     },
     {
       "id": "true-false-questions",
-      "summary": "We have added true or false questions to all subject categories. These quick-fire questions challenge students to think fast and help you mix up the pace of your sessions."
+      "summary": "We have added True or False questions to every subject. These include clear, large buttons to help you answer quickly."
     },
     {
-      "id": "review-answers",
-      "summary": "You can now view a detailed summary of student results once a quiz finishes. This screen shows every question alongside the student's answer and the correct solution."
+      "id": "answer-review",
+      "summary": "Once you finish a quiz, you can view a detailed breakdown of your results. This report displays each question alongside your chosen answer and the correct solution."
     },
     {
       "id": "hint-button",
-      "summary": "If you are a student, you can use a hint during multiple-choice questions to remove two incorrect options. This feature is available to support you if you feel stuck on a question."
+      "summary": "If you are stuck on a multiple-choice question, you can now tap the hint button. This removes two incorrect options to help you focus on the remaining choices."
     }
   ],
   "sections": [
@@ -27,7 +27,7 @@
       "feature_ids": [
         "subject-picker",
         "true-false-questions",
-        "review-answers"
+        "answer-review"
       ]
     },
     {

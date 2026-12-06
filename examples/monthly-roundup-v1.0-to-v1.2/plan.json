@@ -32,8 +32,8 @@
       "emoji": "🌍",
       "title": "Choose your quiz subject",
       "tier": "lead",
-      "summary": "Teachers can now customize their lesson by picking a specific subject area. Choose between General Knowledge, Maths, or Science before starting to see relevant questions.",
-      "narration": "To start a lesson, simply click the subject card that matches your topic, then click the Start button to begin your quiz.",
+      "summary": "Teachers can now choose a specific subject before starting the quiz. You can focus on General Knowledge, Maths, or Science, and students will only get relevant questions.",
+      "narration": "Pick a subject from the new menu, then hit start to begin the quiz. The selected subject appears at the top throughout your session.",
       "source_commits": [
         "98d5c3c"
       ],
@@ -52,15 +52,15 @@
         }
       ],
       "problems": [
-        "narration has 22 words, but the demo is about 4 s (~10 words fit)"
+        "narration has 24 words, but the demo is about 4 s (~10 words fit)"
       ],
       "status": "recorded",
       "error": null,
       "gif": "out/v1.2/media/subject-picker.gif",
       "mp4": "out/v1.2/media/subject-picker.mp4",
-      "video_seconds": 3.5,
+      "video_seconds": 3.8,
       "mp4_seconds": 7.9,
-      "gif_mb": 0.51,
+      "gif_mb": 0.69,
       "gif_fps": 12,
       "voiceover": true
     },
@@ -69,10 +69,91 @@
       "emoji": "✅",
       "title": "New True or False questions",
       "tier": "lead",
-      "summary": "We've added engaging True or False questions to all subjects. These quick-fire questions challenge students to think fast and help mix up the pace of your quizzes.",
-      "narration": "In addition to multiple-choice, you will now see true or false questions. Just click either the True or False button to submit your answer.",
+      "summary": "Challenge students with new True or False questions mixed into every subject. These questions feature bold, easy-to-tap buttons to make quick answering simple.",
+      "narration": "Answer a True or False question using the large buttons. See the correct answer indicated right away with clear visual feedback.",
       "source_commits": [
         "7b3d47e"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "subject-card-gk"
+        },
+        {
+          "action": "click",
+          "target": "start-btn"
+        },
+        {
+          "action": "click",
+          "target": "option-2"
+        },
+        {
+          "action": "click",
+          "target": "next-btn"
+        },
+        {
+          "action": "click",
+          "target": "option-1"
+        },
+        {
+          "action": "click",
+          "target": "next-btn"
+        },
+        {
+          "action": "click",
+          "target": "option-true"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        }
+      ],
+      "problems": [],
+      "original_steps": [
+        {
+          "action": "click",
+          "target": "subject-card-gk"
+        },
+        {
+          "action": "click",
+          "target": "start-btn"
+        },
+        {
+          "action": "click",
+          "target": "option-0"
+        },
+        {
+          "action": "click",
+          "target": "next-btn"
+        },
+        {
+          "action": "click",
+          "target": "option-true"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        }
+      ],
+      "status": "repaired",
+      "error": null,
+      "gif": "out/v1.2/media/true-false-questions.gif",
+      "mp4": "out/v1.2/media/true-false-questions.mp4",
+      "video_seconds": 10.0,
+      "mp4_seconds": 10.0,
+      "gif_mb": 1.19,
+      "gif_fps": 12,
+      "voiceover": true
+    },
+    {
+      "id": "answer-review",
+      "emoji": "📝",
+      "title": "Review your answers after completion",
+      "tier": "lead",
+      "summary": "After finishing a quiz, you can now view a full breakdown of all questions. This report shows exactly what each student selected compared to the correct answer.",
+      "narration": "After finishing the quiz, tap review to see how you did. Each entry clearly marks your choice, the correct answer, and your overall success.",
+      "source_commits": [
+        "8bb5dc4"
       ],
       "steps": [
         {
@@ -96,41 +177,40 @@
           "target": "option-1"
         },
         {
-          "action": "wait",
-          "ms": 1000
-        }
-      ],
-      "problems": [
-        "narration has 24 words, but the demo is about 8 s (~19 words fit)"
-      ],
-      "status": "recorded",
-      "error": null,
-      "gif": "out/v1.2/media/true-false-questions.gif",
-      "mp4": "out/v1.2/media/true-false-questions.mp4",
-      "video_seconds": 7.3,
-      "mp4_seconds": 9.4,
-      "gif_mb": 0.96,
-      "gif_fps": 12,
-      "voiceover": true
-    },
-    {
-      "id": "review-answers",
-      "emoji": "📝",
-      "title": "Review student answers",
-      "tier": "lead",
-      "summary": "After a quiz finishes, you can now view a detailed summary of student results. See every question, the answer provided, and the correct solution side-by-side.",
-      "narration": "Once a quiz is finished, click the Review answers button to see a full breakdown of every question and which answers were correct.",
-      "source_commits": [
-        "8bb5dc4"
-      ],
-      "steps": [
-        {
           "action": "click",
-          "target": "subject-card-gk"
+          "target": "next-btn"
         },
         {
           "action": "click",
-          "target": "start-btn"
+          "target": "option-true"
+        },
+        {
+          "action": "click",
+          "target": "next-btn"
+        },
+        {
+          "action": "click",
+          "target": "option-2"
+        },
+        {
+          "action": "click",
+          "target": "next-btn"
+        },
+        {
+          "action": "click",
+          "target": "option-3"
+        },
+        {
+          "action": "click",
+          "target": "next-btn"
+        },
+        {
+          "action": "click",
+          "target": "option-false"
+        },
+        {
+          "action": "click",
+          "target": "next-btn"
         },
         {
           "action": "click",
@@ -139,6 +219,33 @@
         {
           "action": "click",
           "target": "next-btn"
+        },
+        {
+          "action": "click",
+          "target": "option-2"
+        },
+        {
+          "action": "click",
+          "target": "next-btn"
+        },
+        {
+          "action": "click",
+          "target": "review-btn"
+        },
+        {
+          "action": "wait",
+          "ms": 2000
+        }
+      ],
+      "problems": [],
+      "original_steps": [
+        {
+          "action": "click",
+          "target": "subject-card-gk"
+        },
+        {
+          "action": "click",
+          "target": "start-btn"
         },
         {
           "action": "click",
@@ -198,42 +305,7 @@
         },
         {
           "action": "click",
-          "target": "review-btn"
-        },
-        {
-          "action": "wait",
-          "ms": 2000
-        }
-      ],
-      "problems": [],
-      "original_steps": [
-        {
-          "action": "click",
-          "target": "subject-card-gk"
-        },
-        {
-          "action": "click",
-          "target": "start-btn"
-        },
-        {
-          "action": "click",
           "target": "option-0"
-        },
-        {
-          "action": "click",
-          "target": "next-btn"
-        },
-        {
-          "action": "click",
-          "target": "option-0"
-        },
-        {
-          "action": "click",
-          "target": "next-btn"
-        },
-        {
-          "action": "click",
-          "target": "option-true"
         },
         {
           "action": "click",
@@ -245,26 +317,26 @@
         },
         {
           "action": "wait",
-          "ms": 1500
+          "ms": 2000
         }
       ],
       "status": "repaired",
       "error": null,
-      "gif": "out/v1.2/media/review-answers.gif",
-      "mp4": "out/v1.2/media/review-answers.mp4",
-      "video_seconds": 26.1,
-      "mp4_seconds": 26.1,
-      "gif_mb": 3.25,
+      "gif": "out/v1.2/media/answer-review.gif",
+      "mp4": "out/v1.2/media/answer-review.mp4",
+      "video_seconds": 24.6,
+      "mp4_seconds": 24.6,
+      "gif_mb": 3.02,
       "gif_fps": 12,
       "voiceover": true
     },
     {
       "id": "hint-button",
       "emoji": "💡",
-      "title": "Get a helpful hint",
+      "title": "Use hints on multiple-choice questions",
       "tier": "more",
-      "summary": "Students can now use a hint during multiple-choice questions to remove two incorrect options. This feature helps provide support for students who are stuck.",
-      "narration": "If a student finds a question too difficult, they can click the hint button to remove two incorrect choices and make it easier to find the right answer.",
+      "summary": "Help students gain confidence with a new hint button. For multiple-choice questions, it removes two wrong options to narrow down the choices.",
+      "narration": "If a question is tricky, use the hint button to remove two incorrect options. It simplifies the choice so you can better focus on the right answer.",
       "source_commits": [
         "30a1fc9"
       ],
@@ -283,19 +355,19 @@
         },
         {
           "action": "wait",
-          "ms": 1000
+          "ms": 1500
         }
       ],
       "problems": [
-        "narration has 28 words, but the demo is about 5 s (~13 words fit)"
+        "narration has 27 words, but the demo is about 6 s (~14 words fit)"
       ],
       "status": "recorded",
       "error": null,
       "gif": "out/v1.2/media/hint-button.gif",
       "mp4": "out/v1.2/media/hint-button.mp4",
-      "video_seconds": 4.7,
-      "mp4_seconds": 9.0,
-      "gif_mb": 0.57,
+      "video_seconds": 5.1,
+      "mp4_seconds": 9.5,
+      "gif_mb": 0.61,
       "gif_fps": 12,
       "voiceover": true
     }
@@ -303,7 +375,7 @@
   "skipped": [
     {
       "commit": "881eec2",
-      "reason": "Internal refactoring of state management and rendering logic."
+      "reason": "Internal refactor to state management and rendering functions."
     }
   ],
   "problems": []

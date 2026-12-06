@@ -5,8 +5,8 @@
       "emoji": "🌍",
       "title": "Choose your quiz subject",
       "tier": "lead",
-      "summary": "Teachers can now customize their lesson by picking a specific subject area. Choose between General Knowledge, Maths, or Science before starting to see relevant questions.",
-      "narration": "To start a lesson, simply click the subject card that matches your topic, then click the Start button to begin your quiz.",
+      "summary": "Teachers can now choose a specific subject before starting the quiz. You can focus on General Knowledge, Maths, or Science, and students will only get relevant questions.",
+      "narration": "Pick a subject from the new menu, then hit start to begin the quiz. The selected subject appears at the top throughout your session.",
       "source_commits": ["98d5c3c"],
       "steps": [
         {"action": "click", "target": "subject-card-maths"},
@@ -19,59 +19,66 @@
       "emoji": "✅",
       "title": "New True or False questions",
       "tier": "lead",
-      "summary": "We've added engaging True or False questions to all subjects. These quick-fire questions challenge students to think fast and help mix up the pace of your quizzes.",
-      "narration": "In addition to multiple-choice, you will now see true or false questions. Just click either the True or False button to submit your answer.",
+      "summary": "Challenge students with new True or False questions mixed into every subject. These questions feature bold, easy-to-tap buttons to make quick answering simple.",
+      "narration": "Answer a True or False question using the large buttons. See the correct answer indicated right away with clear visual feedback.",
       "source_commits": ["7b3d47e"],
       "steps": [
         {"action": "click", "target": "subject-card-gk"},
         {"action": "click", "target": "start-btn"},
         {"action": "click", "target": "option-0"},
         {"action": "click", "target": "next-btn"},
-        {"action": "click", "target": "option-1"},
-        {"action": "wait", "ms": 1000}
+        {"action": "click", "target": "option-true"},
+        {"action": "wait", "ms": 1500}
       ]
     },
     {
-      "id": "review-answers",
+      "id": "answer-review",
       "emoji": "📝",
-      "title": "Review student answers",
+      "title": "Review your answers after completion",
       "tier": "lead",
-      "summary": "After a quiz finishes, you can now view a detailed summary of student results. See every question, the answer provided, and the correct solution side-by-side.",
-      "narration": "Once a quiz is finished, click the Review answers button to see a full breakdown of every question and which answers were correct.",
+      "summary": "After finishing a quiz, you can now view a full breakdown of all questions. This report shows exactly what each student selected compared to the correct answer.",
+      "narration": "After finishing the quiz, tap review to see how you did. Each entry clearly marks your choice, the correct answer, and your overall success.",
       "source_commits": ["8bb5dc4"],
       "steps": [
         {"action": "click", "target": "subject-card-gk"},
         {"action": "click", "target": "start-btn"},
         {"action": "click", "target": "option-0"},
         {"action": "click", "target": "next-btn"},
-        {"action": "click", "target": "option-0"},
-        {"action": "click", "target": "next-btn"},
         {"action": "click", "target": "option-true"},
         {"action": "click", "target": "next-btn"},
+        {"action": "click", "target": "option-0"},
+        {"action": "click", "target": "next-btn"},
+        {"action": "click", "target": "option-0"},
+        {"action": "click", "target": "next-btn"},
+        {"action": "click", "target": "option-false"},
+        {"action": "click", "target": "next-btn"},
+        {"action": "click", "target": "option-0"},
+        {"action": "click", "target": "next-btn"},
+        {"action": "click", "target": "option-0"},
+        {"action": "click", "target": "next-btn"},
+        {"action": "click", "target": "option-0"},
+        {"action": "click", "target": "next-btn"},
         {"action": "click", "target": "review-btn"},
-        {"action": "wait", "ms": 1500}
+        {"action": "wait", "ms": 2000}
       ]
     },
     {
       "id": "hint-button",
       "emoji": "💡",
-      "title": "Get a helpful hint",
+      "title": "Use hints on multiple-choice questions",
       "tier": "more",
-      "summary": "Students can now use a hint during multiple-choice questions to remove two incorrect options. This feature helps provide support for students who are stuck.",
-      "narration": "If a student finds a question too difficult, they can click the hint button to remove two incorrect choices and make it easier to find the right answer.",
+      "summary": "Help students gain confidence with a new hint button. For multiple-choice questions, it removes two wrong options to narrow down the choices.",
+      "narration": "If a question is tricky, use the hint button to remove two incorrect options. It simplifies the choice so you can better focus on the right answer.",
       "source_commits": ["30a1fc9"],
       "steps": [
         {"action": "click", "target": "subject-card-maths"},
         {"action": "click", "target": "start-btn"},
         {"action": "click", "target": "hint-btn"},
-        {"action": "wait", "ms": 1000}
+        {"action": "wait", "ms": 1500}
       ]
     }
   ],
   "skipped": [
-    {
-      "commit": "881eec2",
-      "reason": "Internal refactoring of state management and rendering logic."
-    }
+    {"commit": "881eec2", "reason": "Internal refactor to state management and rendering functions."}
   ]
 }

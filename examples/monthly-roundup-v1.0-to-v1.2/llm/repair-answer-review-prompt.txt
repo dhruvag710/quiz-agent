@@ -6,36 +6,46 @@ Reply with JSON only.
 === USER ===
 # Fix a demo of the quiz app at v1.2
 
-Feature: Review student answers (review-answers)
-Narration spoken over the video: Once a quiz is finished, click the Review answers button to see a full breakdown of every question and which answers were correct.
+Feature: Review your answers after completion (answer-review)
+Narration spoken over the video: After finishing the quiz, tap review to see how you did. Each entry clearly marks your choice, the correct answer, and your overall success.
 
 ## Steps that were played
 1. {"action": "click", "target": "subject-card-gk"}
 2. {"action": "click", "target": "start-btn"}
 3. {"action": "click", "target": "option-0"}
 4. {"action": "click", "target": "next-btn"}
-5. {"action": "click", "target": "option-0"}
+5. {"action": "click", "target": "option-true"}
 6. {"action": "click", "target": "next-btn"}
-7. {"action": "click", "target": "option-true"}
+7. {"action": "click", "target": "option-0"}
 8. {"action": "click", "target": "next-btn"}
-9. {"action": "click", "target": "review-btn"}
-10. {"action": "wait", "ms": 1500}
+9. {"action": "click", "target": "option-0"}
+10. {"action": "click", "target": "next-btn"}
+11. {"action": "click", "target": "option-false"}
+12. {"action": "click", "target": "next-btn"}
+13. {"action": "click", "target": "option-0"}
+14. {"action": "click", "target": "next-btn"}
+15. {"action": "click", "target": "option-0"}
+16. {"action": "click", "target": "next-btn"}
+17. {"action": "click", "target": "option-0"}
+18. {"action": "click", "target": "next-btn"}
+19. {"action": "click", "target": "review-btn"}
+20. {"action": "wait", "ms": 2000}
 
 ## What went wrong
-Step 9 failed: {"action": "click", "target": "review-btn"}
-Error: "review-btn" (nth=0) was not visible within 4 s
+Step 5 failed: {"action": "click", "target": "option-true"}
+Error: "option-true" (nth=0) was not visible within 4 s
 
 ## data-testids visible on screen when it failed (with their text)
 - app
 - quiz-screen
 - subject-label: "General Knowledge"
-- question-progress: "Question 4 of 8"
-- question-text: "Who painted the Mona Lisa?"
+- question-progress: "Question 2 of 8"
+- question-text: "Which planet is known as the Red Planet?"
 - options-list
-- option-0: "Vincent van Gogh"
-- option-1: "Pablo Picasso"
-- option-2: "Leonardo da Vinci"
-- option-3: "Michelangelo"
+- option-0: "Venus"
+- option-1: "Mars"
+- option-2: "Jupiter"
+- option-3: "Saturn"
 - hint-btn: "Hint"
 
 ## data-testids in the app at v1.2

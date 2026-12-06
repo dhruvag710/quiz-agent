@@ -13,28 +13,28 @@ Features in this release:
     "emoji": "🌍",
     "title": "Choose your quiz subject",
     "tier": "lead",
-    "summary": "Teachers can now customize their lesson by picking a specific subject area. Choose between General Knowledge, Maths, or Science before starting to see relevant questions."
+    "summary": "Teachers can now choose a specific subject before starting the quiz. You can focus on General Knowledge, Maths, or Science, and students will only get relevant questions."
   },
   {
     "id": "true-false-questions",
     "emoji": "✅",
     "title": "New True or False questions",
     "tier": "lead",
-    "summary": "We've added engaging True or False questions to all subjects. These quick-fire questions challenge students to think fast and help mix up the pace of your quizzes."
+    "summary": "Challenge students with new True or False questions mixed into every subject. These questions feature bold, easy-to-tap buttons to make quick answering simple."
   },
   {
-    "id": "review-answers",
+    "id": "answer-review",
     "emoji": "📝",
-    "title": "Review student answers",
+    "title": "Review your answers after completion",
     "tier": "lead",
-    "summary": "After a quiz finishes, you can now view a detailed summary of student results. See every question, the answer provided, and the correct solution side-by-side."
+    "summary": "After finishing a quiz, you can now view a full breakdown of all questions. This report shows exactly what each student selected compared to the correct answer."
   },
   {
     "id": "hint-button",
     "emoji": "💡",
-    "title": "Get a helpful hint",
+    "title": "Use hints on multiple-choice questions",
     "tier": "more",
-    "summary": "Students can now use a hint during multiple-choice questions to remove two incorrect options. This feature helps provide support for students who are stuck."
+    "summary": "Help students gain confidence with a new hint button. For multiple-choice questions, it removes two wrong options to narrow down the choices."
   }
 ]
 

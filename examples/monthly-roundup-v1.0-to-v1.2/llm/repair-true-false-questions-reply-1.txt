@@ -1,0 +1,36 @@
+{
+  "steps": [
+    {
+      "action": "click",
+      "target": "subject-card-gk"
+    },
+    {
+      "action": "click",
+      "target": "start-btn"
+    },
+    {
+      "action": "click",
+      "target": "option-2"
+    },
+    {
+      "action": "click",
+      "target": "next-btn"
+    },
+    {
+      "action": "click",
+      "target": "option-1"
+    },
+    {
+      "action": "click",
+      "target": "next-btn"
+    },
+    {
+      "action": "click",
+      "target": "option-true"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    }
+  ]
+}

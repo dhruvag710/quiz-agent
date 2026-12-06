@@ -24,6 +24,7 @@
 - **Structure:** the email copies the structure of Teachmint's real product-update email (emoji subject, warm intro, "leading the drop" sections, a GIF per feature). Their email isn't in the repo since it's internal.
 - **Text vs layout:** Gemini writes the text; a fixed HTML template does the layout, so the email always renders correctly.
 - **Audience:** the email is addressed to users, with a `{{first_name}}` placeholder so a sending tool can personalise it for each recipient.
+- **Sending:** Gmail SMTP with an App Password, opt-in only (`send` or `--send-to`), so a human still approves by default. GIFs are embedded inline (cid) so they show without linking to hosted files, and MP4s are attached only under 15 MB to stay well inside Gmail's 25 MB limit.
 
 ## Automation
 

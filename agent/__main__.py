@@ -8,12 +8,17 @@
     python -m agent email                     # write out/<tag>/email.html from the plan
 
     python -m agent watch                     # run the pipeline whenever a new tag appears
+
+    python -m agent send out/v1.2 --to someone@example.com --name Sam
+                                              # send a finished email through Gmail
+    run and watch also take --send-to EMAIL, to send each finished draft automatically.
 """
 
 import argparse
 import sys
+from pathlib import Path
 
-from . import email_writer, git_reader, planner, recorder, watcher
+from . import email_writer, git_reader, planner, recorder, sender, watcher
 
 
 def run_plan(from_ref, to_ref):
@@ -84,13 +89,30 @@ def main():
     watch = commands.add_parser("watch", help="keep checking for new tags and run the pipeline for each new release")
     watch.add_argument("--interval", type=float, default=30, metavar="SECONDS",
                        help="how often to check the git tags (default: 30)")
+    for command in (run, watch):
+        command.add_argument("--send-to", metavar="EMAIL",
+                             help="also send each finished draft to this address (default: draft only)")
+    send = commands.add_parser("send", help="send a finished email through Gmail SMTP")
+    send.add_argument("folder", type=Path, help="a run's output folder with email.html, e.g. out/v1.2")
+    send.add_argument("--to", dest="recipient", required=True, metavar="EMAIL", help="who to send it to")
+    send.add_argument("--name", metavar="FIRST_NAME", help=f'fills in {{{{first_name}}}} (default: "{sender.DEFAULT_NAME}")')
+    send.add_argument("--asset-base-url", metavar="URL",
+                      help="link the GIFs and videos as URL/<file>.gif and URL/<file>.mp4 (e.g. a GitHub "
+                           "raw URL) instead of embedding and attaching them")
 
     args = parser.parse_args()
     if args.command == "watch" and args.interval <= 0:
         parser.error("--interval must be more than 0")
     try:
+        if getattr(args, "send_to", None):
+            sender.check_ready(args.send_to)  # before the long run, not after it
         if args.command == "run":
-            run_all(args.from_ref, args.to_ref)
+            draft = run_all(args.from_ref, args.to_ref)
+            if args.send_to and draft:
+                print("\n=== Send ===")
+                sender.send(draft.parent, args.send_to)
+        elif args.command == "send":
+            sender.send(args.folder, args.recipient, args.name, args.asset_base_url)
         elif args.command == "plan":
             run_plan(args.from_ref, args.to_ref)
         elif args.command == "record":
@@ -98,7 +120,7 @@ def main():
         elif args.command == "email":
             run_email(args.to_ref)
         elif args.command == "watch":
-            watcher.watch(args.interval, run_all)
+            watcher.watch(args.interval, run_all, args.send_to)
     except RuntimeError as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)
