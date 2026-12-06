@@ -1,0 +1,34 @@
+{
+  "features": [
+    {
+      "id": "hint-button",
+      "emoji": "💡",
+      "title": "New Hint Button",
+      "tier": "lead",
+      "summary": "Stuck on a tricky question? You can now use a hint in any multiple-choice question to remove two incorrect options. Each hint is only available once per question.",
+      "narration": "If a multiple-choice question has you stumped, just click the new Hint button. This will instantly remove two wrong answers, making it much easier to find the correct one.",
+      "source_commits": [
+        "30a1fc9"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "subject-card-gk"
+        },
+        {
+          "action": "click",
+          "target": "start-btn"
+        },
+        {
+          "action": "click",
+          "target": "hint-btn"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        }
+      ]
+    }
+  ],
+  "skipped": []
+}

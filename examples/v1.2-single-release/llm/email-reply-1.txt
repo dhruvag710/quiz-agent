@@ -1,0 +1,21 @@
+{
+  "subject": "🚀 Product Updates: December in Quiz App",
+  "preheader": "Introducing a new hint button to help you work through tricky questions.",
+  "greeting": "Hi {{first_name}},",
+  "intro": "Another month, another drop of updates for Quiz App. We have been listening to your feedback and focusing on small adjustments to help you manage your sessions more effectively. This month, we are introducing a new tool to assist you when you encounter difficult material.",
+  "summaries": [
+    {
+      "id": "hint-button",
+      "summary": "You can now use a hint button on any multiple-choice question to remove two incorrect options. This feature is available once per question if you feel stuck. Simply click the lightbulb icon during your quiz to narrow down your choices."
+    }
+  ],
+  "sections": [
+    {
+      "heading": "One feature leading the drop",
+      "feature_ids": [
+        "hint-button"
+      ]
+    }
+  ],
+  "signoff": "Happy teaching,\nThe Quiz App team"
+}

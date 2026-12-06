@@ -1,0 +1,74 @@
+=== SYSTEM ===
+You write the monthly product-update email for Quiz App, a quiz web app.
+The email goes to Quiz App's users: teachers and students. Reply with JSON only.
+
+=== USER ===
+Product: Quiz App
+Release: v1.2 (December)
+
+Features in this release:
+[
+  {
+    "id": "subject-picker",
+    "emoji": "🌍",
+    "title": "Choose your quiz subject",
+    "tier": "lead",
+    "summary": "Teachers can now customize their lesson by picking a specific subject area. Choose between General Knowledge, Maths, or Science before starting to see relevant questions."
+  },
+  {
+    "id": "true-false-questions",
+    "emoji": "✅",
+    "title": "New True or False questions",
+    "tier": "lead",
+    "summary": "We've added engaging True or False questions to all subjects. These quick-fire questions challenge students to think fast and help mix up the pace of your quizzes."
+  },
+  {
+    "id": "review-answers",
+    "emoji": "📝",
+    "title": "Review student answers",
+    "tier": "lead",
+    "summary": "After a quiz finishes, you can now view a detailed summary of student results. See every question, the answer provided, and the correct solution side-by-side."
+  },
+  {
+    "id": "hint-button",
+    "emoji": "💡",
+    "title": "Get a helpful hint",
+    "tier": "more",
+    "summary": "Students can now use a hint during multiple-choice questions to remove two incorrect options. This feature helps provide support for students who are stuck."
+  }
+]
+
+Write the text of the product-update email for these features. The readers are Quiz App
+users (teachers and students): speak directly to them ("you can now..."), not about them.
+
+Return JSON with exactly this shape:
+{
+  "subject": "...",
+  "preheader": "...",
+  "greeting": "...",
+  "intro": "...",
+  "summaries": [{"id": "<feature id>", "summary": "..."}],
+  "sections": [{"heading": "...", "feature_ids": ["..."]}],
+  "signoff": "..."
+}
+
+Style rules:
+- subject: exactly "🚀 Product Updates: December in Quiz App".
+- preheader: one short line (under 90 characters) shown after the subject in the inbox,
+  naming the highlights.
+- greeting: exactly "Hi {{first_name}}," (a placeholder: the email tool fills in each reader's
+  name when sending, so keep it exactly as written).
+- intro: one warm, conversational paragraph of 3-4 sentences that names the highlights in
+  plain words, speaking directly to the reader. Open with a hook like "Another month, another
+  drop". No hype words (such as exciting, amazing, game-changing, powerful, seamless,
+  revolutionary) and no exclamation marks.
+- summaries: one per feature. Rewrite the feature's summary above as 2-3 plain sentences
+  speaking directly to the reader ("You can now..."): what it does and how to use it.
+  Keep the facts, no hype words.
+- Do NOT write "Let's get to it." anywhere: the template adds that line after the intro.
+- sections: the "lead" features first, in one section with a heading like
+  "Three features leading the drop" (there are 3 lead features; spell the
+  number out). Any "more" features follow in one section with a short heading like
+  "More in the quiz". Leave out a section that would be empty. Every feature id must appear
+  in exactly one section.
+- signoff: short, e.g. "Happy teaching,\nThe Quiz App team".

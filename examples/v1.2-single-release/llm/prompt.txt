@@ -1,0 +1,747 @@
+=== SYSTEM ===
+You help write the product-update email for a small quiz web app used by teachers.
+For each release you get the git commits (with diffs), the data-testid attributes in the app,
+and the app's source code. You decide which changes are user-facing features and plan a short
+browser demo for each one. Reply with JSON only.
+
+=== USER ===
+# Release v1.1 -> v1.2
+
+## Commits in this release (oldest first, only changes inside quiz-app/)
+
+### Commit 30a1fc9: Hint button
+(no description)
+
+```diff
+diff --git a/quiz-app/static/app.js b/quiz-app/static/app.js
+index b5605ee..9e6b0bd 100644
+--- a/quiz-app/static/app.js
++++ b/quiz-app/static/app.js
+@@ -17,6 +17,7 @@ const typeBadge = document.getElementById("question-type-badge");
+ const progressFill = document.getElementById("progress-fill");
+ const questionText = document.getElementById("question-text");
+ const optionsList = document.getElementById("options-list");
++const hintBtn = document.getElementById("hint-btn");
+ const feedback = document.getElementById("feedback");
+ const nextBtn = document.getElementById("next-btn");
+ const scoreText = document.getElementById("score-text");
+@@ -32,6 +33,7 @@ const state = {
+   index: 0, // position of the current question in state.questions
+   score: 0,
+   answered: false, // has the current question been answered?
++  removed: [], // option indexes the hint took away on the current question (empty = hint not used)
+   answers: [], // value the user picked for each question (option index or true/false)
+ };
+ 
+@@ -95,11 +97,23 @@ function renderQuestion() {
+     optionsList.appendChild(btn);
+   });
+ 
++  hintBtn.hidden = isTrueFalse(q);
++  hintBtn.disabled = false;
+   feedback.hidden = true;
+   nextBtn.hidden = true;
+   showScreen("quiz");
+ }
+ 
++// Fades out the options the hint removed and uses up the hint for this question.
++function renderHint() {
++  state.removed.forEach((i) => {
++    const btn = optionsList.children[i];
++    btn.classList.add("removed");
++    btn.disabled = true;
++  });
++  hintBtn.disabled = true;
++}
++
+ // Updates the current question in place (no re-render) once it has been answered.
+ function renderAnswer(picked) {
+   const q = currentQuestion();
+@@ -119,6 +133,7 @@ function renderAnswer(picked) {
+     : `Wrong. The answer is ${rightChoice.label}.`;
+   feedback.dataset.result = isCorrect ? "correct" : "wrong";
+   feedback.className = `feedback ${isCorrect ? "is-correct" : "is-wrong"}`;
++  hintBtn.hidden = true;
+   feedback.hidden = false;
+ 
+   progressFill.style.width = `${((state.index + 1) / total) * 100}%`;
+@@ -190,12 +205,23 @@ async function startQuiz() {
+   state.index = 0;
+   state.score = 0;
+   state.answered = false;
++  state.removed = [];
+   state.answers = [];
+   renderQuestion();
+ }
+ 
++// Multiple choice only: removes two wrong options at random, once per question.
++function useHint() {
++  const q = currentQuestion();
++  if (state.answered || isTrueFalse(q) || state.removed.length) return;
++  const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answer);
++  const keep = wrong[Math.floor(Math.random() * wrong.length)];
++  state.removed = wrong.filter((i) => i !== keep);
++  renderHint();
++}
++
+ function selectAnswer(choice) {
+-  if (state.answered) return;
++  if (state.answered || state.removed.includes(choice.value)) return;
+   state.answered = true;
+   state.answers[state.index] = choice.value;
+   if (choice.value === currentQuestion().answer) state.score++;
+@@ -205,6 +231,7 @@ function selectAnswer(choice) {
+ function nextQuestion() {
+   state.index++;
+   state.answered = false;
++  state.removed = [];
+   if (state.index < state.questions.length) {
+     renderQuestion();
+   } else {
+@@ -214,6 +241,7 @@ function nextQuestion() {
+ 
+ subjectCards.forEach((card) => card.addEventListener("click", () => selectSubject(card)));
+ startBtn.addEventListener("click", startQuiz);
++hintBtn.addEventListener("click", useHint);
+ nextBtn.addEventListener("click", nextQuestion);
+ playAgainBtn.addEventListener("click", backToStart);
+ reviewBtn.addEventListener("click", renderReview);
+diff --git a/quiz-app/static/index.html b/quiz-app/static/index.html
+index 23a76aa..a51b1a5 100644
+--- a/quiz-app/static/index.html
++++ b/quiz-app/static/index.html
+@@ -44,6 +44,7 @@
+       <h2 id="question-text" class="question" data-testid="question-text"></h2>
+       <div id="options-list" class="options" data-testid="options-list"></div>
+       <div class="quiz-footer">
++        <button id="hint-btn" class="btn btn-secondary" type="button" data-testid="hint-btn" hidden>Hint</button>
+         <p id="feedback" class="feedback" data-testid="feedback" hidden></p>
+         <button id="next-btn" class="btn btn-primary" type="button" data-testid="next-btn" hidden>Next</button>
+       </div>
+diff --git a/quiz-app/static/style.css b/quiz-app/static/style.css
+index ff1d6b5..0af9afd 100644
+--- a/quiz-app/static/style.css
++++ b/quiz-app/static/style.css
+@@ -198,7 +198,9 @@ h1 {
+ }
+ 
+ .option:disabled { cursor: default; }
+-.option:disabled:not(.correct):not(.wrong) { opacity: 0.5; }
++.option:disabled:not(.correct):not(.wrong):not(.removed) { opacity: 0.5; }
++/* Hint: the two removed options fade out but keep their place in the grid */
++.option.removed { opacity: 0.15; transition-duration: 0.4s; }
+ .option.correct { border-color: var(--correct); background: var(--correct-bg); }
+ .option.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+```
+
+## data-testids in the app at v1.2
+Format: testid | file:line | the line it appears on. [NEW] = added in this release.
+
+- app | quiz-app/static/index.html:11 | <main class="app" data-testid="app">
+- start-screen | quiz-app/static/index.html:14 | <section id="start-screen" class="screen screen-center" data-testid="start-screen">
+- app-title | quiz-app/static/index.html:15 | <h1 data-testid="app-title">Quiz App</h1>
+- subject-card-gk | quiz-app/static/index.html:18 | <button class="subject-card" type="button" data-subject="gk" data-testid="subject-card-gk" aria-pressed="false">
+- subject-card-maths | quiz-app/static/index.html:22 | <button class="subject-card" type="button" data-subject="maths" data-testid="subject-card-maths" aria-pressed="false">
+- subject-card-science | quiz-app/static/index.html:26 | <button class="subject-card" type="button" data-subject="science" data-testid="subject-card-science" aria-pressed="false">
+- start-btn | quiz-app/static/index.html:31 | <button id="start-btn" class="btn btn-primary" type="button" data-testid="start-btn" disabled>Start</button>
+- error-message | quiz-app/static/index.html:32 | <p id="error-message" class="error" data-testid="error-message" hidden></p>
+- quiz-screen | quiz-app/static/index.html:36 | <section id="quiz-screen" class="screen quiz" data-testid="quiz-screen" hidden>
+- subject-label | quiz-app/static/index.html:38 | <span id="subject-label" class="subject-label" data-testid="subject-label"></span>
+- question-progress | quiz-app/static/index.html:40 | <span id="question-progress" data-testid="question-progress"></span>
+- question-type-badge | quiz-app/static/index.html:41 | <span id="question-type-badge" class="type-badge" data-testid="question-type-badge" hidden>True or False</span>
+- question-text | quiz-app/static/index.html:44 | <h2 id="question-text" class="question" data-testid="question-text"></h2>
+- options-list | quiz-app/static/index.html:45 | <div id="options-list" class="options" data-testid="options-list"></div>
+- [NEW] hint-btn | quiz-app/static/index.html:47 | <button id="hint-btn" class="btn btn-secondary" type="button" data-testid="hint-btn" hidden>Hint</button>
+- feedback | quiz-app/static/index.html:48 | <p id="feedback" class="feedback" data-testid="feedback" hidden></p>
+- next-btn | quiz-app/static/index.html:49 | <button id="next-btn" class="btn btn-primary" type="button" data-testid="next-btn" hidden>Next</button>
+- score-screen | quiz-app/static/index.html:54 | <section id="score-screen" class="screen screen-center" data-testid="score-screen" hidden>
+- score-subject | quiz-app/static/index.html:55 | <p class="score-label"><span id="score-subject" class="subject-label" data-testid="score-subject"></span> · Quiz complete</p>
+- score-text | quiz-app/static/index.html:56 | <p id="score-text" class="score-text" data-testid="score-text"></p>
+- review-btn | quiz-app/static/index.html:58 | <button id="review-btn" class="btn btn-secondary" type="button" data-testid="review-btn">Review answers</button>
+- play-again-btn | quiz-app/static/index.html:59 | <button id="play-again-btn" class="btn btn-primary" type="button" data-testid="play-again-btn">Play again</button>
+- review-screen | quiz-app/static/index.html:64 | <section id="review-screen" class="screen review" data-testid="review-screen" hidden>
+- back-to-score-btn | quiz-app/static/index.html:68 | <button id="back-to-score-btn" class="btn btn-primary" type="button" data-testid="back-to-score-btn">Back to score</button>
+- review-item | quiz-app/static/index.html:74 | <li class="review-item" data-testid="review-item">
+- option-true | quiz-app/static/app.js:55 | { value: true, label: "True", testid: "option-true" },
+- option-false | quiz-app/static/app.js:56 | { value: false, label: "False", testid: "option-false" },
+- option-${i} | quiz-app/static/app.js:59 | return q.options.map((label, i) => ({ value: i, label, testid: `option-${i}` }));
+
+## Source at v1.2
+
+### quiz-app/static/index.html
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz App</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="app" data-testid="app">
+
+    <!-- Start screen -->
+    <section id="start-screen" class="screen screen-center" data-testid="start-screen">
+      <h1 data-testid="app-title">Quiz App</h1>
+      <p class="subtitle">Pick a subject, then press Start.</p>
+      <div class="subjects">
+        <button class="subject-card" type="button" data-subject="gk" data-testid="subject-card-gk" aria-pressed="false">
+          <span class="subject-icon" aria-hidden="true">🌍</span>
+          <span class="subject-name">General Knowledge</span>
+        </button>
+        <button class="subject-card" type="button" data-subject="maths" data-testid="subject-card-maths" aria-pressed="false">
+          <span class="subject-icon" aria-hidden="true">➗</span>
+          <span class="subject-name">Maths</span>
+        </button>
+        <button class="subject-card" type="button" data-subject="science" data-testid="subject-card-science" aria-pressed="false">
+          <span class="subject-icon" aria-hidden="true">🔬</span>
+          <span class="subject-name">Science</span>
+        </button>
+      </div>
+      <button id="start-btn" class="btn btn-primary" type="button" data-testid="start-btn" disabled>Start</button>
+      <p id="error-message" class="error" data-testid="error-message" hidden></p>
+    </section>
+
+    <!-- Question screen -->
+    <section id="quiz-screen" class="screen quiz" data-testid="quiz-screen" hidden>
+      <div class="quiz-header">
+        <span id="subject-label" class="subject-label" data-testid="subject-label"></span>
+        <span aria-hidden="true">·</span>
+        <span id="question-progress" data-testid="question-progress"></span>
+        <span id="question-type-badge" class="type-badge" data-testid="question-type-badge" hidden>True or False</span>
+      </div>
+      <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+      <h2 id="question-text" class="question" data-testid="question-text"></h2>
+      <div id="options-list" class="options" data-testid="options-list"></div>
+      <div class="quiz-footer">
+        <button id="hint-btn" class="btn btn-secondary" type="button" data-testid="hint-btn" hidden>Hint</button>
+        <p id="feedback" class="feedback" data-testid="feedback" hidden></p>
+        <button id="next-btn" class="btn btn-primary" type="button" data-testid="next-btn" hidden>Next</button>
+      </div>
+    </section>
+
+    <!-- Score screen -->
+    <section id="score-screen" class="screen screen-center" data-testid="score-screen" hidden>
+      <p class="score-label"><span id="score-subject" class="subject-label" data-testid="score-subject"></span> · Quiz complete</p>
+      <p id="score-text" class="score-text" data-testid="score-text"></p>
+      <div class="score-actions">
+        <button id="review-btn" class="btn btn-secondary" type="button" data-testid="review-btn">Review answers</button>
+        <button id="play-again-btn" class="btn btn-primary" type="button" data-testid="play-again-btn">Play again</button>
+      </div>
+    </section>
+
+    <!-- Review screen -->
+    <section id="review-screen" class="screen review" data-testid="review-screen" hidden>
+      <h2 class="review-title">Review answers</h2>
+      <ol id="review-list" class="review-list"></ol>
+      <div class="review-footer">
+        <button id="back-to-score-btn" class="btn btn-primary" type="button" data-testid="back-to-score-btn">Back to score</button>
+      </div>
+    </section>
+
+    <!-- One row of the review list, filled in by app.js -->
+    <template id="review-item-template">
+      <li class="review-item" data-testid="review-item">
+        <span class="review-mark"></span>
+        <div>
+          <p class="review-question"></p>
+          <p class="review-answers">Your answer: <strong class="review-yours"></strong> · Correct answer: <strong class="review-correct"></strong></p>
+        </div>
+      </li>
+    </template>
+
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
+```
+
+### quiz-app/static/app.js
+```
+// Quiz App v1.0 - plain JavaScript, no build step.
+
+const screens = {
+  start: document.getElementById("start-screen"),
+  quiz: document.getElementById("quiz-screen"),
+  score: document.getElementById("score-screen"),
+  review: document.getElementById("review-screen"),
+};
+
+const subjectCards = document.querySelectorAll(".subject-card");
+const startBtn = document.getElementById("start-btn");
+const errorMessage = document.getElementById("error-message");
+const subjectLabel = document.getElementById("subject-label");
+const scoreSubject = document.getElementById("score-subject");
+const progressText = document.getElementById("question-progress");
+const typeBadge = document.getElementById("question-type-badge");
+const progressFill = document.getElementById("progress-fill");
+const questionText = document.getElementById("question-text");
+const optionsList = document.getElementById("options-list");
+const hintBtn = document.getElementById("hint-btn");
+const feedback = document.getElementById("feedback");
+const nextBtn = document.getElementById("next-btn");
+const scoreText = document.getElementById("score-text");
+const playAgainBtn = document.getElementById("play-again-btn");
+const reviewBtn = document.getElementById("review-btn");
+const reviewList = document.getElementById("review-list");
+const reviewItemTemplate = document.getElementById("review-item-template");
+const backToScoreBtn = document.getElementById("back-to-score-btn");
+
+const state = {
+  subject: null, // { id, name } of the picked subject card
+  questions: [], // questions for the picked subject
+  index: 0, // position of the current question in state.questions
+  score: 0,
+  answered: false, // has the current question been answered?
+  removed: [], // option indexes the hint took away on the current question (empty = hint not used)
+  answers: [], // value the user picked for each question (option index or true/false)
+};
+
+// ---------- Helpers ----------
+
+function currentQuestion() {
+  return state.questions[state.index];
+}
+
+// Questions without a "type" are multiple choice.
+function isTrueFalse(q) {
+  return q.type === "truefalse";
+}
+
+// MCQ answers are option indexes; True/False answers are booleans.
+function choicesFor(q) {
+  if (isTrueFalse(q)) {
+    return [
+      { value: true, label: "True", testid: "option-true" },
+      { value: false, label: "False", testid: "option-false" },
+    ];
+  }
+  return q.options.map((label, i) => ({ value: i, label, testid: `option-${i}` }));
+}
+
+function showScreen(name) {
+  for (const [key, el] of Object.entries(screens)) {
+    el.hidden = key !== name;
+  }
+}
+
+// ---------- Rendering ----------
+
+function renderStart() {
+  subjectCards.forEach((card) =>
+    card.setAttribute("aria-pressed", String(card.dataset.subject === state.subject?.id))
+  );
+  startBtn.disabled = !state.subject;
+  showScreen("start");
+}
+
+function renderQuestion() {
+  const q = currentQuestion();
+  const total = state.questions.length;
+
+  subjectLabel.textContent = state.subject.name;
+  progressText.textContent = `Question ${state.index + 1} of ${total}`;
+  progressFill.style.width = `${(state.index / total) * 100}%`;
+  questionText.textContent = q.question;
+  typeBadge.hidden = !isTrueFalse(q);
+  optionsList.classList.toggle("options-tf", isTrueFalse(q));
+
+  optionsList.innerHTML = "";
+  choicesFor(q).forEach((choice) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.dataset.testid = choice.testid;
+    btn.textContent = choice.label;
+    btn.addEventListener("click", () => selectAnswer(choice));
+    optionsList.appendChild(btn);
+  });
+
+  hintBtn.hidden = isTrueFalse(q);
+  hintBtn.disabled = false;
+  feedback.hidden = true;
+  nextBtn.hidden = true;
+  showScreen("quiz");
+}
+
+// Fades out the options the hint removed and uses up the hint for this question.
+function renderHint() {
+  state.removed.forEach((i) => {
+    const btn = optionsList.children[i];
+    btn.classList.add("removed");
+    btn.disabled = true;
+  });
+  hintBtn.disabled = true;
+}
+
+// Updates the current question in place (no re-render) once it has been answered.
+function renderAnswer(picked) {
+  const q = currentQuestion();
+  const total = state.questions.length;
+  const choices = choicesFor(q);
+  const isCorrect = picked.value === q.answer;
+
+  [...optionsList.children].forEach((btn, i) => {
+    btn.disabled = true;
+    if (choices[i].value === q.answer) btn.classList.add("correct");
+    else if (choices[i].value === picked.value) btn.classList.add("wrong");
+  });
+
+  const rightChoice = choices.find((c) => c.value === q.answer);
+  feedback.textContent = isCorrect
+    ? "Correct!"
+    : `Wrong. The answer is ${rightChoice.label}.`;
+  feedback.dataset.result = isCorrect ? "correct" : "wrong";
+  feedback.className = `feedback ${isCorrect ? "is-correct" : "is-wrong"}`;
+  hintBtn.hidden = true;
+  feedback.hidden = false;
+
+  progressFill.style.width = `${((state.index + 1) / total) * 100}%`;
+  nextBtn.textContent = state.index === total - 1 ? "See score" : "Next";
+  nextBtn.hidden = false;
+  nextBtn.focus();
+}
+
+function renderScore() {
+  scoreSubject.textContent = state.subject.name;
+  scoreText.textContent = `You scored ${state.score}/${state.questions.length}`;
+  showScreen("score");
+}
+
+function renderReview() {
+  reviewList.innerHTML = "";
+  state.questions.forEach((q, i) => {
+    const choices = choicesFor(q);
+    const labelOf = (value) => choices.find((c) => c.value === value).label;
+    const isCorrect = state.answers[i] === q.answer;
+
+    const row = reviewItemTemplate.content.firstElementChild.cloneNode(true);
+    row.classList.add(isCorrect ? "is-correct" : "is-wrong");
+    row.dataset.result = isCorrect ? "correct" : "wrong";
+    const mark = row.querySelector(".review-mark");
+    mark.textContent = isCorrect ? "✓" : "✗";
+    mark.setAttribute("aria-label", isCorrect ? "Right" : "Wrong");
+    row.querySelector(".review-question").textContent = q.question;
+    row.querySelector(".review-yours").textContent = labelOf(state.answers[i]);
+    row.querySelector(".review-correct").textContent = labelOf(q.answer);
+    reviewList.appendChild(row);
+  });
+  showScreen("review");
+  reviewList.scrollTop = 0; // after showScreen: a hidden list ignores scrollTop
+}
+
+// ---------- Actions ----------
+
+function selectSubject(card) {
+  state.subject = {
+    id: card.dataset.subject,
+    name: card.querySelector(".subject-name").textContent,
+  };
+  renderStart();
+}
+
+function backToStart() {
+  state.subject = null;
+  renderStart();
+}
+
+async function startQuiz() {
+  if (!state.subject) return;
+  startBtn.disabled = true;
+  errorMessage.hidden = true;
+  try {
+    const res = await fetch("/api/questions");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const all = await res.json();
+    state.questions = all.filter((q) => q.subject === state.subject.id);
+    if (!state.questions.length) throw new Error(`No questions for ${state.subject.id}`);
+  } catch (err) {
+    errorMessage.textContent = "Could not load questions. Is the server running?";
+    errorMessage.hidden = false;
+    return;
+  } finally {
+    startBtn.disabled = false;
+  }
+  state.index = 0;
+  state.score = 0;
+  state.answered = false;
+  state.removed = [];
+  state.answers = [];
+  renderQuestion();
+}
+
+// Multiple choice only: removes two wrong options at random, once per question.
+function useHint() {
+  const q = currentQuestion();
+  if (state.answered || isTrueFalse(q) || state.removed.length) return;
+  const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answer);
+  const keep = wrong[Math.floor(Math.random() * wrong.length)];
+  state.removed = wrong.filter((i) => i !== keep);
+  renderHint();
+}
+
+function selectAnswer(choice) {
+  if (state.answered || state.removed.includes(choice.value)) return;
+  state.answered = true;
+  state.answers[state.index] = choice.value;
+  if (choice.value === currentQuestion().answer) state.score++;
+  renderAnswer(choice);
+}
+
+function nextQuestion() {
+  state.index++;
+  state.answered = false;
+  state.removed = [];
+  if (state.index < state.questions.length) {
+    renderQuestion();
+  } else {
+    renderScore();
+  }
+}
+
+subjectCards.forEach((card) => card.addEventListener("click", () => selectSubject(card)));
+startBtn.addEventListener("click", startQuiz);
+hintBtn.addEventListener("click", useHint);
+nextBtn.addEventListener("click", nextQuestion);
+playAgainBtn.addEventListener("click", backToStart);
+reviewBtn.addEventListener("click", renderReview);
+backToScoreBtn.addEventListener("click", renderScore);
+```
+
+### quiz-app/questions.json
+```
+[
+  {
+    "id": 1,
+    "subject": "gk",
+    "question": "What is the capital of Australia?",
+    "options": ["Sydney", "Melbourne", "Canberra", "Perth"],
+    "answer": 2
+  },
+  {
+    "id": 2,
+    "subject": "gk",
+    "question": "Which planet is known as the Red Planet?",
+    "options": ["Venus", "Mars", "Jupiter", "Saturn"],
+    "answer": 1
+  },
+  {
+    "id": 19,
+    "subject": "gk",
+    "type": "truefalse",
+    "question": "Mount Everest is the tallest mountain above sea level.",
+    "answer": true
+  },
+  {
+    "id": 3,
+    "subject": "gk",
+    "question": "Who painted the Mona Lisa?",
+    "options": ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
+    "answer": 2
+  },
+  {
+    "id": 4,
+    "subject": "gk",
+    "question": "What is the largest ocean on Earth?",
+    "options": ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+    "answer": 3
+  },
+  {
+    "id": 20,
+    "subject": "gk",
+    "type": "truefalse",
+    "question": "The Great Wall of China is visible from the Moon with the naked eye.",
+    "answer": false
+  },
+  {
+    "id": 5,
+    "subject": "gk",
+    "question": "What is the chemical symbol for gold?",
+    "options": ["Au", "Ag", "Gd", "Go"],
+    "answer": 0
+  },
+  {
+    "id": 6,
+    "subject": "gk",
+    "question": "How many continents are there on Earth?",
+    "options": ["5", "6", "7", "8"],
+    "answer": 2
+  },
+  {
+    "id": 7,
+    "subject": "maths",
+    "question": "What is 7 × 8?",
+    "options": ["54", "56", "64", "48"],
+    "answer": 1
+  },
+  {
+    "id": 8,
+    "subject": "maths",
+    "question": "What is the square root of 144?",
+    "options": ["10", "11", "12", "14"],
+    "answer": 2
+  },
+  {
+    "id": 21,
+    "subject": "maths",
+    "type": "truefalse",
+    "question": "Every square is also a rectangle.",
+    "answer": true
+  },
+  {
+    "id": 9,
+    "subject": "maths",
+    "question": "What is 15% of 200?",
+    "options": ["30", "15", "20", "35"],
+    "answer": 0
+  },
+  {
+    "id": 10,
+    "subject": "maths",
+    "question": "How many sides does a hexagon have?",
+    "options": ["5", "6", "7", "8"],
+    "answer": 1
+  },
+  {
+    "id": 22,
+    "subject": "maths",
+    "type": "truefalse",
+    "question": "Zero is an odd number.",
+    "answer": false
+  },
+  {
+    "id": 11,
+    "subject": "maths",
+    "question": "What is 3 cubed?",
+    "options": ["9", "18", "27", "81"],
+    "answer": 2
+  },
+  {
+    "id": 12,
+    "subject": "maths",
+    "question": "What is the next prime number after 7?",
+    "options": ["8", "9", "10", "11"],
+    "answer": 3
+  },
+  {
+    "id": 13,
+    "subject": "science",
+    "question": "Which gas do plants absorb for photosynthesis?",
+    "options": ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"],
+    "answer": 2
+  },
+  {
+    "id": 14,
+    "subject": "science",
+    "question": "What is the chemical formula for water?",
+    "options": ["H2O", "CO2", "O2", "NaCl"],
+    "answer": 0
+  },
+  {
+    "id": 23,
+    "subject": "science",
+    "type": "truefalse",
+    "question": "Sound travels faster than light.",
+    "answer": false
+  },
+  {
+    "id": 15,
+    "subject": "science",
+    "question": "What is the hardest natural substance?",
+    "options": ["Gold", "Iron", "Diamond", "Quartz"],
+    "answer": 2
+  },
+  {
+    "id": 16,
+    "subject": "science",
+    "question": "How many bones are in the adult human body?",
+    "options": ["186", "206", "226", "256"],
+    "answer": 1
+  },
+  {
+    "id": 24,
+    "subject": "science",
+    "type": "truefalse",
+    "question": "Water boils at 100 °C at sea level.",
+    "answer": true
+  },
+  {
+    "id": 17,
+    "subject": "science",
+    "question": "Which organ pumps blood around the body?",
+    "options": ["Lungs", "Liver", "Brain", "Heart"],
+    "answer": 3
+  },
+  {
+    "id": 18,
+    "subject": "science",
+    "question": "What force keeps us on the ground?",
+    "options": ["Magnetism", "Gravity", "Friction", "Inertia"],
+    "answer": 1
+  }
+]
+```
+
+## Your task
+
+List the user-facing features in this release and plan a demo for each one.
+
+Return JSON with exactly this shape:
+{
+  "features": [
+    {
+      "id": "short-kebab-case-id",
+      "emoji": "one emoji",
+      "title": "Short title, at most 6 words",
+      "tier": "lead" or "more",
+      "summary": "...",
+      "narration": "...",
+      "source_commits": ["<short sha>"],
+      "steps": [ ... ]
+    }
+  ],
+  "skipped": [{"commit": "<short sha>", "reason": "..."}]
+}
+
+Rules:
+- Only user-facing changes become features. Refactors and internal changes go in "skipped"
+  with a one-line reason. Every commit listed above must appear exactly once: either in a
+  feature's "source_commits" or in "skipped".
+- tier: "lead" for the most visible features (at most 3); "more" for the rest.
+- summary: 2-3 plain sentences for teachers: what it does and how to use it.
+  No technical words (testid, commit, JSON, refactor, API, ...).
+- narration: voice-over for the demo video. Describe only what the steps actually show, in the
+  same order. Do not mention anything the steps don't do. Match its length to the demo: aim for
+  about 2.5 words per second of demo. The demo takes about 1.2
+  seconds per click or type step, plus its waits. So a demo of a few steps gets one short
+  sentence, and a long demo (20 steps or so) gets a longer narration of 35-44 words.
+  Always under 45 words.
+- steps: how to demo the feature in the browser, following the step rules below.
+
+Step rules:
+- Allowed actions only:
+    {"action": "click", "target": "<testid>", "nth": 0}
+    {"action": "type", "target": "<testid>", "text": "..."}
+    {"action": "wait", "ms": 1000}
+- "target" must be a data-testid from the list above, spelled exactly. For a pattern such as
+  option-${i}, use a concrete value (option-0, option-1, ...).
+- "nth" is optional. Use it only for a testid that appears more than once on the page
+  (0 = the first one).
+- Every recording starts from a fresh page load on the start screen. Include every step
+  needed to reach the feature (e.g. pick a subject, press Start, answer each question and
+  press Next). Use the source code to get this right: what is on each screen, when buttons
+  appear, and how many questions a round has.
+- Answer buttons depend on the question type. A multiple-choice question (no "type", or
+  "type": "mcq") has option-0 to option-3. A True/False question ("type": "truefalse") has
+  only option-true and option-false: option-0 does not exist on it.
+- A round asks the chosen subject's questions in the same order as in questions.json.
+  Walk through that subject's list one question at a time: click a button that exists for
+  that question's type, then click next-btn (it only appears after an answer is picked).
+- The demo must END by showing the feature's result. For example: for a new question type,
+  answer one such question and wait on the feedback; for a new screen, open it and wait on
+  it; for a new choice, make it and show where it takes effect.
+- Take the shortest path to that result, at most 25 steps. Only add a wait where
+  the viewer needs time to see something.
+- The last step must always be a wait (1000-2000 ms) on the result.

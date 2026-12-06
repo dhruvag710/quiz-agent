@@ -1,0 +1,58 @@
+{
+  "release": {
+    "from": "v1.1",
+    "to": "v1.2",
+    "commits": [
+      {
+        "sha": "30a1fc9",
+        "subject": "Hint button"
+      }
+    ]
+  },
+  "model": "gemini-3.1-flash-lite",
+  "features": [
+    {
+      "id": "hint-button",
+      "emoji": "💡",
+      "title": "New Hint Button",
+      "tier": "lead",
+      "summary": "Stuck on a tricky question? You can now use a hint in any multiple-choice question to remove two incorrect options. Each hint is only available once per question.",
+      "narration": "If a multiple-choice question has you stumped, just click the new Hint button. This will instantly remove two wrong answers, making it much easier to find the correct one.",
+      "source_commits": [
+        "30a1fc9"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "subject-card-gk"
+        },
+        {
+          "action": "click",
+          "target": "start-btn"
+        },
+        {
+          "action": "click",
+          "target": "hint-btn"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        }
+      ],
+      "problems": [
+        "narration has 29 words, but the demo is about 6 s (~14 words fit)"
+      ],
+      "status": "recorded",
+      "error": null,
+      "gif": "out/v1.2/media/hint-button.gif",
+      "mp4": "out/v1.2/media/hint-button.mp4",
+      "video_seconds": 5.1,
+      "mp4_seconds": 10.8,
+      "gif_mb": 0.74,
+      "gif_fps": 12,
+      "voiceover": true
+    }
+  ],
+  "skipped": [],
+  "problems": []
+}

@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {"action": "click", "target": "subject-card-gk"},
+    {"action": "click", "target": "start-btn"},
+    {"action": "click", "target": "option-0"},
+    {"action": "click", "target": "next-btn"},
+    {"action": "click", "target": "option-0"},
+    {"action": "click", "target": "next-btn"},
+    {"action": "click", "target": "option-true"},
+    {"action": "click", "target": "next-btn"},
+    {"action": "click", "target": "option-0"},
+    {"action": "click", "target": "next-btn"},
+    {"action": "click", "target": "option-0"},
+    {"action": "click", "target": "next-btn"},
+    {"action": "click", "target": "option-false"},
+    {"action": "click", "target": "next-btn"},
+    {"action": "click", "target": "option-0"},
+    {"action": "click", "target": "next-btn"},
+    {"action": "click", "target": "option-0"},
+    {"action": "click", "target": "next-btn"},
+    {"action": "click", "target": "review-btn"},
+    {"action": "wait", "ms": 2000}
+  ]
+}
