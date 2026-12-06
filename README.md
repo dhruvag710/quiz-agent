@@ -50,6 +50,11 @@ Each step can also be run on its own:
 - `python -m agent email`: asks Gemini for the email text and writes `out/<tag>/email.html`
   (open it in a browser).
 
+To run it automatically, `python -m agent watch` checks the local git tags every 30 seconds
+(`--interval` to change that) and runs the whole pipeline when a new tag appears. The last
+processed tag is kept in `out/state.json`, so a restart doesn't redo old releases; on the
+first start, the newest tag counts as already processed. Ctrl+C stops it.
+
 Every prompt and raw Gemini reply is saved in `out/<tag>/llm/`.
 
 ## Known limitations

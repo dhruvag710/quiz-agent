@@ -6,12 +6,14 @@
     python -m agent plan                      # newest tag vs the tag before it
     python -m agent record                    # record every feature in out/<tag>/plan.json
     python -m agent email                     # write out/<tag>/email.html from the plan
+
+    python -m agent watch                     # run the pipeline whenever a new tag appears
 """
 
 import argparse
 import sys
 
-from . import email_writer, git_reader, planner, recorder
+from . import email_writer, git_reader, planner, recorder, watcher
 
 
 def run_plan(from_ref, to_ref):
@@ -42,21 +44,25 @@ def run_record(to_ref):
 def run_email(to_ref):
     email = email_writer.write_email(to_ref or git_reader.newest_tag())
     email_writer.print_summary(email)
+    return email["path"]
 
 
 def run_all(from_ref, to_ref):
+    """Returns the path of the email draft, or None if the release has no app changes."""
     print("=== 1/3 Plan ===")
     to_ref = run_plan(from_ref, to_ref)
     if not to_ref:
-        return
+        return None
     print("\n=== 2/3 Record ===")
     run_record(to_ref)
     print("\n=== 3/3 Email ===")
-    run_email(to_ref)
+    return run_email(to_ref)
 
 
 def main():
-    sys.stdout.reconfigure(encoding="utf-8")  # emoji in titles, even when output is piped
+    # utf-8: emoji in titles, even when output is piped. line_buffering: the watcher's lines
+    # show up straight away in a log file too.
+    sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 
     parser = argparse.ArgumentParser(prog="python -m agent", description="Release agent for quiz-app.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -75,8 +81,13 @@ def main():
     add_to(plan)
     add_to(commands.add_parser("record", help="record a GIF and MP4 of every feature in the plan"))
     add_to(commands.add_parser("email", help="write the product-update email from the plan"))
+    watch = commands.add_parser("watch", help="keep checking for new tags and run the pipeline for each new release")
+    watch.add_argument("--interval", type=float, default=30, metavar="SECONDS",
+                       help="how often to check the git tags (default: 30)")
 
     args = parser.parse_args()
+    if args.command == "watch" and args.interval <= 0:
+        parser.error("--interval must be more than 0")
     try:
         if args.command == "run":
             run_all(args.from_ref, args.to_ref)
@@ -86,6 +97,8 @@ def main():
             run_record(args.to_ref)
         elif args.command == "email":
             run_email(args.to_ref)
+        elif args.command == "watch":
+            watcher.watch(args.interval, run_all)
     except RuntimeError as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)
